@@ -7,6 +7,7 @@ from load_session import load_session
 import sys
 from logging import ERROR
 from meta import build_meta
+from timebase import get_race_start
 
 if __name__ == "__main__":
     fastf1.set_log_level(ERROR)
@@ -18,7 +19,8 @@ if __name__ == "__main__":
     config = load_race_config(race_id)
     session = load_session(config)
     
-    meta = build_meta(session, config)
+    race_start = get_race_start(session)
+    meta = build_meta(session, config, race_start)
     
     output_path = OUTPUT_DIR / race_id / "race.json"
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -29,3 +31,5 @@ if __name__ == "__main__":
     print(f"Total Drivers: {len(meta['drivers'])}")
     print(f"Total Laps: {meta['totalLaps']}")
     print(f"Focus Driver: {meta['focusDriver']}")
+    print(f"Race Start: {race_start}")
+    print(f"Race Duration: {meta['raceDuration']}")

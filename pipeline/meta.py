@@ -1,7 +1,13 @@
 from fastf1.core import Session
 from models import RaceConfig, RaceMeta, Driver
+from timebase import get_race_time
 
-def build_meta(session: Session, config: RaceConfig) -> RaceMeta:
+def build_meta(session: Session, config: RaceConfig, race_start: float) -> RaceMeta:
+    laps = session.laps
+    winner = session.results[session.results["ClassifiedPosition"] == "1"].iloc[0]["Abbreviation"]
+    winner_last_lap = laps[laps["Driver"] == winner].iloc[-1]
+    race_duration = get_race_time(race_start, winner_last_lap["Time"])
+
     meta = RaceMeta(
         id=config.id,
         title=config.title,
@@ -13,9 +19,9 @@ def build_meta(session: Session, config: RaceConfig) -> RaceMeta:
         focusDriver=config.focusDriver,
         totalLaps=session.total_laps,
         drivers=[],
+        raceDuration=race_duration,
     )
-    
-    laps = session.laps
+
     for driver_no in session.drivers:
         driver_session = session.get_driver(driver_no)
         team_color = driver_session["TeamColor"].upper()

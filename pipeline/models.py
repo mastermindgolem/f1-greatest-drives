@@ -53,3 +53,4 @@ class RaceMeta(TypedDict):
     focusDriver: str
     totalLaps: int
     drivers: list[Driver]
+    raceDuration: float
