@@ -1,0 +1,31 @@
+from dataclasses import dataclass, fields
+from typing import Literal, TypedDict
+
+SessionCode = Literal["FP1", "FP2", "FP3", "SQ", "Q", "R", "S"]
+SESSION_CODES = ("FP1", "FP2", "FP3", "SQ", "Q", "R", "S")
+
+@dataclass(frozen=True)
+class RaceConfig:
+    id: str
+    title: str
+    year: int
+    event: str
+    circuit: str
+    session: SessionCode
+    focusDriver: str
+    
+    def __post_init__(self):
+        if not isinstance(self.year, int):
+            raise ValueError(f"year must be an integer, got {self.year!r}")
+        if self.session not in SESSION_CODES:
+            raise ValueError(f"session must be one of {', '.join(SESSION_CODES)}")
+        if not isinstance(self.focusDriver, str) or len(self.focusDriver) != 3 or self.focusDriver.upper() != self.focusDriver:
+            raise ValueError(f"focusDriver must be a three-letter uppercase string, got {self.focusDriver!r}")
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "RaceConfig":
+        known = {f.name for f in fields(cls)}
+        unknown = data.keys() - known
+        if unknown:
+            raise ValueError(f"unknown keys: {', '.join(sorted(unknown))}")
+        return cls(**data)
