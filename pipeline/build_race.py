@@ -1,7 +1,8 @@
 """Usage : python build_race.py <race-id>"""
 
+import json
 import fastf1
-from config import load_race_config
+from config import load_race_config, OUTPUT_DIR, PROJECT_ROOT
 from load_session import load_session
 import sys
 from logging import ERROR
@@ -18,3 +19,13 @@ if __name__ == "__main__":
     session = load_session(config)
     
     meta = build_meta(session, config)
+    
+    output_path = OUTPUT_DIR / race_id / "race.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
+    
+    print(f"Saved {output_path.relative_to(PROJECT_ROOT)}: {output_path.stat().st_size:,} bytes")
+    print(f"Total Drivers: {len(meta['drivers'])}")
+    print(f"Total Laps: {meta['totalLaps']}")
+    print(f"Focus Driver: {meta['focusDriver']}")

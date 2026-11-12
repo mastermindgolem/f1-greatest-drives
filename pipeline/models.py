@@ -35,9 +35,10 @@ class Driver(TypedDict):
     number: int
     name: str
     team: str
-    team_color: str
+    teamColor: str
     grid: int
-    finish: int
+    finish: int | None
+    classified: str
     status: str
     laps: int
 
@@ -46,8 +47,9 @@ class RaceMeta(TypedDict):
     title: str
     year: int
     event: str
+    circuit: str
     session: SessionCode
     date: str
-    focus_driver: str
-    total_laps: int
+    focusDriver: str
+    totalLaps: int
     drivers: list[Driver]

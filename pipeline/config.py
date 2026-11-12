@@ -5,6 +5,7 @@ from models import RaceConfig
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = PROJECT_ROOT / ".cache" / "fastf1"
 INPUT_DIR = PROJECT_ROOT / "pipeline" / "races"
+OUTPUT_DIR = PROJECT_ROOT / "web" / "public" / "data" / "races"
 
 def load_race_config(race_id: str) -> RaceConfig:
     path = INPUT_DIR / f"{race_id}.yaml"
@@ -13,7 +14,7 @@ def load_race_config(race_id: str) -> RaceConfig:
         available_races = sorted(p.stem for p in INPUT_DIR.glob("*.yaml"))
         raise SystemExit(f"No config for {race_id}. Available options are: {', '.join(available_races)}")
     
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         try:
             yaml_config = yaml.safe_load(f)
         except yaml.YAMLError as e:
