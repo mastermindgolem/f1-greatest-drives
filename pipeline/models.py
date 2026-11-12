@@ -29,3 +29,25 @@ class RaceConfig:
         if unknown:
             raise ValueError(f"unknown keys: {', '.join(sorted(unknown))}")
         return cls(**data)
+
+class Driver(TypedDict):
+    code: str
+    number: int
+    name: str
+    team: str
+    team_color: str
+    grid: int
+    finish: int
+    status: str
+    laps: int
+
+class RaceMeta(TypedDict):
+    id: str
+    title: str
+    year: int
+    event: str
+    session: SessionCode
+    date: str
+    focus_driver: str
+    total_laps: int
+    drivers: list[Driver]
