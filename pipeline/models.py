@@ -1,10 +1,12 @@
 from dataclasses import dataclass, fields
-from typing import Literal, TypedDict
+from typing import Literal, TypeAlias, TypedDict
 
 SessionCode = Literal["FP1", "FP2", "FP3", "SQ", "Q", "R", "S"]
 SESSION_CODES = ("FP1", "FP2", "FP3", "SQ", "Q", "R", "S")
 
 StatusCode = Literal["VSC", "SC", "RED"]
+
+TyreCompound = Literal["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"]
 
 @dataclass(frozen=True)
 class RaceConfig:
@@ -71,3 +73,20 @@ class RaceMeta(TypedDict):
     raceDuration: float
     trackStatus: TrackStatusList
     suspensions: SuspensionList
+
+
+class LapRow(TypedDict):
+    lapNumber: int
+    position: int | None
+    startTime: float | None
+    endTime: float | None
+    lapTime: float | None
+    compound: TyreCompound | None
+    tyreLife: int | None
+    stint: int | None
+    pitIn: bool
+    pitOut: bool
+    trackStatus: str
+
+LapData: TypeAlias = dict[str, list[LapRow]]
+

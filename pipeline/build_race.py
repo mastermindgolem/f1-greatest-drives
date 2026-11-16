@@ -8,6 +8,7 @@ import sys
 from logging import ERROR
 from meta import build_meta
 from status import build_status
+from laps import build_laps
 from timebase import get_race_start, get_race_duration
 
 if __name__ == "__main__":
@@ -24,15 +25,26 @@ if __name__ == "__main__":
     race_duration = get_race_duration(session, race_start)
     track_status_list, suspension_list = build_status(session, race_start, race_duration)
     meta = build_meta(session, config, race_duration, track_status_list, suspension_list)
+    laps = build_laps(session, race_start)
     
-    output_path = OUTPUT_DIR / race_id / "race.json"
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", encoding="utf-8") as f:
+    output_dir = OUTPUT_DIR / race_id
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    race_path = output_dir / "race.json"
+    with race_path.open("w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
+    print(f"Saved {race_path.relative_to(PROJECT_ROOT)}: {race_path.stat().st_size:,} bytes")
     
-    print(f"Saved {output_path.relative_to(PROJECT_ROOT)}: {output_path.stat().st_size:,} bytes")
+    laps_path = output_dir / "laps.json"
+    with laps_path.open("w", encoding="utf-8") as f:
+        json.dump(laps, f, ensure_ascii=False)
+    print(f"Saved {laps_path.relative_to(PROJECT_ROOT)}: {laps_path.stat().st_size:,} bytes")
+
     print(f"Total Drivers: {len(meta['drivers'])}")
     print(f"Total Laps: {meta['totalLaps']}")
     print(f"Focus Driver: {meta['focusDriver']}")
     print(f"Race Start: {race_start}")
     print(f"Race Duration: {meta['raceDuration']}")
+    
+    ver_pos_by_lap = [lap['position'] for lap in laps[config.focusDriver]]
+    print(f"Focus Driver Positions by Lap: {ver_pos_by_lap}")
