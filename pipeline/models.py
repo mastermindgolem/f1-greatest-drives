@@ -4,6 +4,8 @@ from typing import Literal, TypedDict
 SessionCode = Literal["FP1", "FP2", "FP3", "SQ", "Q", "R", "S"]
 SESSION_CODES = ("FP1", "FP2", "FP3", "SQ", "Q", "R", "S")
 
+StatusCode = Literal["VSC", "SC", "RED"]
+
 @dataclass(frozen=True)
 class RaceConfig:
     id: str
@@ -42,6 +44,19 @@ class Driver(TypedDict):
     status: str
     laps: int
 
+class TrackStatus(TypedDict):
+    type: StatusCode
+    start: float
+    end: float
+
+TrackStatusList = list[TrackStatus]
+
+class Suspension(TypedDict):
+    start: float
+    end: float
+
+SuspensionList = list[Suspension]
+
 class RaceMeta(TypedDict):
     id: str
     title: str
@@ -54,3 +69,5 @@ class RaceMeta(TypedDict):
     totalLaps: int
     drivers: list[Driver]
     raceDuration: float
+    trackStatus: TrackStatusList
+    suspensions: SuspensionList

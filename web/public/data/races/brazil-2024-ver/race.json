@@ -250,5 +250,33 @@
       "laps": 30
     }
   ],
-  "raceDuration": 7614.485
+  "raceDuration": 7614.485,
+  "trackStatus": [
+    {
+      "type": "VSC",
+      "start": 2392.948,
+      "end": 2406.664
+    },
+    {
+      "type": "SC",
+      "start": 2575.154,
+      "end": 2844.287
+    },
+    {
+      "type": "RED",
+      "start": 2844.287,
+      "end": 4277.279
+    },
+    {
+      "type": "SC",
+      "start": 4996.999,
+      "end": 5371.255
+    }
+  ],
+  "suspensions": [
+    {
+      "start": 2843.961,
+      "end": 4322.599
+    }
+  ]
 }

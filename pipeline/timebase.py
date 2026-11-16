@@ -13,3 +13,8 @@ def get_race_start(session: Session) -> float:
 
 def get_race_time(race_start: float, timestamp: pd.Timedelta) -> float:
     return round(timestamp.total_seconds() - race_start, 3)
+
+def get_race_duration(session: Session, race_start: float) -> float:
+    winner = session.results[session.results["ClassifiedPosition"] == "1"].iloc[0]["Abbreviation"]
+    winner_last_lap = session.laps[session.laps["Driver"] == winner].iloc[-1]
+    return get_race_time(race_start, winner_last_lap["Time"])

@@ -1,12 +1,14 @@
 from fastf1.core import Session
-from models import RaceConfig, RaceMeta, Driver
-from timebase import get_race_time
+from models import RaceConfig, RaceMeta, Driver, TrackStatusList, SuspensionList
 
-def build_meta(session: Session, config: RaceConfig, race_start: float) -> RaceMeta:
+def build_meta(
+    session: Session,
+    config: RaceConfig,
+    race_duration: float,
+    track_status_list: TrackStatusList,
+    suspension_list: SuspensionList,
+) -> RaceMeta:
     laps = session.laps
-    winner = session.results[session.results["ClassifiedPosition"] == "1"].iloc[0]["Abbreviation"]
-    winner_last_lap = laps[laps["Driver"] == winner].iloc[-1]
-    race_duration = get_race_time(race_start, winner_last_lap["Time"])
 
     meta = RaceMeta(
         id=config.id,
@@ -20,6 +22,8 @@ def build_meta(session: Session, config: RaceConfig, race_start: float) -> RaceM
         totalLaps=session.total_laps,
         drivers=[],
         raceDuration=race_duration,
+        trackStatus=track_status_list,
+        suspensions=suspension_list,
     )
 
     for driver_no in session.drivers:

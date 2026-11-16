@@ -7,7 +7,8 @@ from load_session import load_session
 import sys
 from logging import ERROR
 from meta import build_meta
-from timebase import get_race_start
+from status import build_status
+from timebase import get_race_start, get_race_duration
 
 if __name__ == "__main__":
     fastf1.set_log_level(ERROR)
@@ -20,7 +21,9 @@ if __name__ == "__main__":
     session = load_session(config)
     
     race_start = get_race_start(session)
-    meta = build_meta(session, config, race_start)
+    race_duration = get_race_duration(session, race_start)
+    track_status_list, suspension_list = build_status(session, race_start, race_duration)
+    meta = build_meta(session, config, race_duration, track_status_list, suspension_list)
     
     output_path = OUTPUT_DIR / race_id / "race.json"
     output_path.parent.mkdir(parents=True, exist_ok=True)
