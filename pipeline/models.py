@@ -91,6 +91,12 @@ class Track(TypedDict):
     corners: list[TrackCorner]
 
 
+class Timeline(TypedDict):
+    step: float
+    start: float
+    drivers: dict[str, list[float]]
+
+
 class LapRow(TypedDict):
     lapNumber: int
     position: int | None
