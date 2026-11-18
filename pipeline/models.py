@@ -75,6 +75,22 @@ class RaceMeta(TypedDict):
     suspensions: SuspensionList
 
 
+class TrackCorner(TypedDict):
+    number: int
+    letter: str
+    x: float
+    y: float
+    at: float
+
+
+class Track(TypedDict):
+    width: int
+    height: int
+    lapLength: float
+    points: list[list[float]]
+    corners: list[TrackCorner]
+
+
 class LapRow(TypedDict):
     lapNumber: int
     position: int | None

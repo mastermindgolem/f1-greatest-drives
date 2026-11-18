@@ -10,6 +10,7 @@ from meta import build_meta
 from status import build_status
 from laps import build_laps
 from timebase import get_race_start, get_race_duration
+from track import build_track
 
 if __name__ == "__main__":
     fastf1.set_log_level(ERROR)
@@ -26,6 +27,7 @@ if __name__ == "__main__":
     track_status_list, suspension_list = build_status(session, race_start, race_duration)
     meta = build_meta(session, config, race_duration, track_status_list, suspension_list)
     laps = build_laps(session, race_start)
+    track = build_track(session, config.focusDriver)
     
     output_dir = OUTPUT_DIR / race_id
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -39,6 +41,11 @@ if __name__ == "__main__":
     with laps_path.open("w", encoding="utf-8") as f:
         json.dump(laps, f, ensure_ascii=False)
     print(f"Saved {laps_path.relative_to(PROJECT_ROOT)}: {laps_path.stat().st_size:,} bytes")
+
+    track_path = output_dir / "track.json"
+    with track_path.open("w", encoding="utf-8") as f:
+        json.dump(track, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"Saved {track_path.relative_to(PROJECT_ROOT)}: {track_path.stat().st_size:,} bytes")
 
     print(f"Total Drivers: {len(meta['drivers'])}")
     print(f"Total Laps: {meta['totalLaps']}")
