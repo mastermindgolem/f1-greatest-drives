@@ -67,7 +67,7 @@ def build_track(session: Session, driver: str) -> Track:
         [round(float((x[index] - x_min) * scale), 2), round(float((y[index] - y_min) * scale), 2)]
         for index in sample_indices
     ]
-    if math.dist(points[0], points[-1]) > POINT_SPACING * scale:
+    if math.dist(points[0], points[-1]) > POINT_SPACING:
         points.append(points[0])
 
     lap_length = float(distance[-1])
