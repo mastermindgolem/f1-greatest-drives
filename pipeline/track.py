@@ -10,7 +10,7 @@ TRACK_WIDTH = 1000
 POINT_SPACING = 15
 
 
-def _clean_lap(session: Session, driver: str) -> Lap | None:
+def _clean_lap(session: Session, driver: str) -> Lap:
     laps = session.laps.pick_drivers(driver)
     if laps.empty:
         laps = session.laps
@@ -32,8 +32,6 @@ def _rotate(x: np.ndarray, y: np.ndarray, degrees: float) -> tuple[np.ndarray, n
 
 def build_track(session: Session, driver: str) -> Track:
     lap = _clean_lap(session, driver)
-    if lap is None:
-        raise ValueError("No clean lap with telemetry was found")
     telemetry = lap.get_telemetry()
     telemetry = telemetry.dropna(subset=["X", "Y", "Distance"])
     telemetry = telemetry[telemetry["Distance"].diff().fillna(1) >= 0]
