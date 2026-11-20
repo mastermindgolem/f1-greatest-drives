@@ -12,6 +12,7 @@ from laps import build_laps
 from timebase import get_race_start, get_race_duration
 from track import build_track
 from timeline import build_timeline
+from moments import build_moments
 
 if __name__ == "__main__":
     fastf1.set_log_level(ERROR)
@@ -30,6 +31,10 @@ if __name__ == "__main__":
     laps = build_laps(session, race_start)
     track = build_track(session, config.focusDriver)
     timeline = build_timeline(session, race_start, laps, track["lapLength"])
+    try:
+        moments = build_moments(session, config, laps, timeline, track)
+    except ValueError as e:
+        raise SystemExit(f"Invalid moment data in {race_id}: {e}") from None
     
     output_dir = OUTPUT_DIR / race_id
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -53,6 +58,11 @@ if __name__ == "__main__":
     with timeline_path.open("w", encoding="utf-8") as f:
         json.dump(timeline, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Saved {timeline_path.relative_to(PROJECT_ROOT)}: {timeline_path.stat().st_size:,} bytes")
+
+    moments_path = output_dir / "moments.json"
+    with moments_path.open("w", encoding="utf-8") as f:
+        json.dump(moments, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"Saved {moments_path.relative_to(PROJECT_ROOT)}: {moments_path.stat().st_size:,} bytes")
 
     print(f"Total Drivers: {len(meta['drivers'])}")
     print(f"Total Laps: {meta['totalLaps']}")
