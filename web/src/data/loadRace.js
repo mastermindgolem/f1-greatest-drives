@@ -25,16 +25,5 @@ export async function loadRace(id) {
   validate(data)
   return data
 }
-// Returns { id, race, laps, track, timeline, moments }.
-//
-// race:     { id, title, year, event, circuit, session, date, focusDriver, totalLaps, raceDuration,
-//             drivers: [{ code, number, name, team, teamColor, grid, finish, classified, status, laps }],
-//             trackStatus: [{ type: 'SC' | 'VSC' | 'RED', start, end }],
-//             suspensions: [{ start, end }] }
-// laps:     { [code]: [{ lapNumber, position, startTime, endTime, lapTime, compound, tyreLife,
-//                        stint, pitIn, pitOut, trackStatus }] }   missing values are null
-// track:    { width, height, lapLength, points: [[x, y]], corners: [{ number, letter, x, y, at }] }
-//             SVG coords (y down), points in driving order from the timing line, at = fraction of lap
-// timeline: { step, start, drivers: { [code]: [dist] } }   dist[i] = laps covered at t = start + i * step
-// moments:  [{ id, lap, title, text, time, positionBefore, positionAfter, corner?,
-//              clip: { videoId, start, end } }]
+// Returns { id, race, laps, track, timeline, moments }; 
+// shapes are the TypedDicts in pipeline/models.py.
