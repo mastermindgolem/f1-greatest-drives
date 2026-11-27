@@ -18,6 +18,8 @@ function validate(data) {
   if (!timeline.drivers[focus]) throw new Error(`No timeline for ${focus} in timeline.json`)
 }
 
+// Returns { id, race, laps, track, timeline, moments }; 
+// shapes are the TypedDicts in pipeline/models.py.
 export async function loadRace(id) {
   const base = `${import.meta.env.BASE_URL}data/races/${id}/`
   const parts = await Promise.all(FILES.map((name) => fetchJson(`${base}${name}.json`)))
@@ -25,5 +27,3 @@ export async function loadRace(id) {
   validate(data)
   return data
 }
-// Returns { id, race, laps, track, timeline, moments }; 
-// shapes are the TypedDicts in pipeline/models.py.
