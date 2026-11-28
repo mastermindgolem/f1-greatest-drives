@@ -20,3 +20,19 @@
   min-width: 18rem;
   width: min(40rem, 70vw);
 }
+
+.status-band {
+  opacity: 0.20;
+}
+
+.status-VSC {
+  fill: #eab308;
+}
+
+.status-SC {
+  fill: #f97316;
+}
+
+.status-RED {
+  fill: #dc2626;
+}

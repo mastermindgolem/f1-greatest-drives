@@ -57,4 +57,20 @@ export function createControls(container, data) {
   const y = d3.scaleLinear()
     .domain([1, data.race.drivers.length])
     .range([margin.top, height - margin.bottom])
+
+  const bands = data.race.trackStatus.map(status => ({
+    ...status,
+    x0: lapAtTime(status.start, laps),
+    x1: lapAtTime(status.end, laps)
+  }))
+
+  const plot = svg.append('g')
+  plot.selectAll('.status-band')
+    .data(bands)
+    .join('rect')
+    .attr('class', d => `status-band status-${d.type}`)
+    .attr('x', d => x(d.x0))
+    .attr('y', margin.top)
+    .attr('width', d => Math.max(1, x(d.x1) - x(d.x0)))
+    .attr('height', height -  margin.top - margin.bottom)
 }
