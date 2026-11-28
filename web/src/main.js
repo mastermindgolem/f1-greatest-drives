@@ -1,16 +1,30 @@
 import './style.css'
 import { loadRace } from './data/loadRace.js'
+import { createRaceClock } from './clock.js'
+import { createClockReadout } from './views/clockReadout.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = document.querySelector('#app')
 const raceId = new URLSearchParams(location.search).get('race') ?? DEFAULT_RACE
 
+let data = null
 try {
-  const data = await loadRace(raceId)
-  console.log(data)
-  document.title = data.race.title
-  app.textContent = `${data.race.title} · ${data.race.year} ${data.race.event}`
+  data = await loadRace(raceId)
 } catch (error) {
   console.error(error)
   app.textContent = `Could not load race "${raceId}": ${error.message}`
+}
+if (data) {
+  const title = document.createElement('h1')
+  title.textContent = `${data.race.title} · ${data.race.year} ${data.race.event}`
+  app.append(title)
+
+  const timelineDrivers = Object.values(data.timeline.drivers)
+  const sampleCount = timelineDrivers[0]?.length ?? 0
+  const endTime = data.timeline.start + (sampleCount - 1) * data.timeline.step
+  const clock = createRaceClock(endTime, { speed: 30 })
+  const clockContainer = document.createElement('div')
+  clockContainer.className = 'clock-readout'
+  app.append(clockContainer)
+  createClockReadout(clockContainer, clock)
 }

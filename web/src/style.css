@@ -1,0 +1,9 @@
+.clock-readout {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.clock-readout time {
+  font-variant-numeric: tabular-nums;
+}
