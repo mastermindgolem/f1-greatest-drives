@@ -1,22 +1,21 @@
 import * as d3 from 'd3'
 
 function lapAtTime(time, laps) {
+  let previousLap = 0
 
   for (const lap of laps) {
     const start = lap.startTime
     const end = lap.endTime
-
-    if (start <= time && time <= end) {
+    if (time < start) return previousLap
+    if (time <= end) {
       const fraction = (time - start) / (end - start)
       return lap.lapNumber - 1 + fraction
     }
 
-    if (time < start) {
-      return lap.lapNumber - 1
-    }
+    previousLap = lap.lapNumber
   }
 
-  return laps.at(-1)?.lapNumber ?? 0
+  return previousLap
 }
 
 export function createControls(container, data) {
