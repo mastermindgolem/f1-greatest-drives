@@ -7,3 +7,16 @@
 .clock-readout time {
   font-variant-numeric: tabular-nums;
 }
+
+.race-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.race-controls input[type='range'] {
+  min-width: 18rem;
+  width: min(40rem, 70vw);
+}

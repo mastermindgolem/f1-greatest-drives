@@ -2,6 +2,7 @@ import './style.css'
 import { loadRace } from './data/loadRace.js'
 import { createRaceClock } from './clock.js'
 import { createClockReadout } from './views/clockReadout.js'
+import { createControls } from './views/controls.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = document.querySelector('#app')
@@ -27,4 +28,13 @@ if (data) {
   clockContainer.className = 'clock-readout'
   app.append(clockContainer)
   createClockReadout(clockContainer, clock)
+
+  const controlsContainer = document.createElement('div')
+  controlsContainer.className = 'race-controls'
+  app.append(controlsContainer)
+  createControls(controlsContainer, clock, {
+    start: data.timeline.start,
+    end: endTime,
+    jumpSeconds: data.laps[data.race.focusDriver].find((lap) => lap.lapTime)?.lapTime ?? 90,
+  })
 }
