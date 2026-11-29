@@ -62,4 +62,87 @@
   display: block;
   width: 100%;
   height: auto;
+:root {
+  --bg: #0f1115;
+  --text: #e8eaed;
+  --muted: #8a9099;
+  --track-edge: #3a3f48;
+  --track-surface: #c9ced6;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.race-header {
+  padding: 12px 20px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.race-header strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.map {
+  flex: 1;
+  min-height: 0;
+}
+
+.track-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.track-edge,
+.track-surface,
+.start-line {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-edge {
+  stroke: var(--track-edge);
+  stroke-width: 12px;
+}
+
+.track-surface {
+  stroke: var(--track-surface);
+  stroke-width: 4px;
+}
+
+.start-line {
+  stroke: #e10600;
+  stroke-width: 3px;
+}
+
+.corner-labels text {
+  fill: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.load-error {
+  padding: 20px;
+  color: #ff8a80;
 }
