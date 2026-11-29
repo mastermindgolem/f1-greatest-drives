@@ -1,67 +1,4 @@
-.clock-readout {
-  align-items: center;
-  display: flex;
-  gap: 0.75rem;
-}
-
-.clock-readout time {
-  font-variant-numeric: tabular-nums;
-}
-
-.race-controls {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.race-controls input[type='range'] {
-  min-width: 18rem;
-  width: min(40rem, 70vw);
-}
-
-.status-band {
-  opacity: 0.20;
-}
-
-.status-VSC {
-  fill: #eab308;
-}
-
-.status-SC {
-  fill: #f97316;
-}
-
-.status-RED {
-  fill: #dc2626;
-}
-
-.red-flag-marker {
-  stroke: #dc2626;
-  stroke-width: 2;
-}
-
-.position-playhead {
-  stroke: #111827;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.current-position {
-  stroke: white;
-  stroke-width: 2;
-}
-
-.position-chart {
-  margin-top: 2rem;
-  max-width: 900px;
-}
-
-.position-chart svg {
-  display: block;
-  width: 100%;
-  height: auto;
+/* ---------- Theme & layout ---------- */
 :root {
   --bg: #0f1115;
   --text: #e8eaed;
@@ -80,13 +17,12 @@
 html,
 body {
   margin: 0;
-  height: 100%;
 }
 
 #app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  padding-bottom: 2rem;
 }
 
 .race-header {
@@ -100,9 +36,15 @@ body {
   font-weight: 600;
 }
 
+.load-error {
+  padding: 20px;
+  color: #ff8a80;
+}
+
+/* ---------- Track map ---------- */
 .map {
-  flex: 1;
-  min-height: 0;
+  height: min(60vh, 640px);
+  min-height: 320px;
 }
 
 .track-map {
@@ -142,7 +84,73 @@ body {
   dominant-baseline: central;
 }
 
-.load-error {
-  padding: 20px;
-  color: #ff8a80;
+/* ---------- Clock & controls ---------- */
+.clock-readout {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0 20px;
+}
+
+.clock-readout time {
+  font-variant-numeric: tabular-nums;
+}
+
+.race-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0 20px;
+}
+
+.race-controls input[type='range'] {
+  min-width: 18rem;
+  width: min(40rem, 70vw);
+}
+
+/* ---------- Position chart ---------- */
+.position-chart {
+  margin-top: 2rem;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+.position-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.status-band {
+  opacity: 0.2;
+}
+
+.status-VSC {
+  fill: #eab308;
+}
+
+.status-SC {
+  fill: #f97316;
+}
+
+.status-RED {
+  fill: #dc2626;
+}
+
+.red-flag-marker {
+  stroke: #dc2626;
+  stroke-width: 2;
+}
+
+.position-playhead {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.current-position {
+  stroke: var(--bg);
+  stroke-width: 2;
 }
