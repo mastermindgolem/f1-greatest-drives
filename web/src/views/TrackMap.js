@@ -35,9 +35,14 @@ function startTick(points) {
   ]
 }
 
-export function create(container, data) {
+export function createTrackMap(container, data) {
   const { width, height, points, corners } = data.track
-  const outline = d3.line().curve(d3.curveCatmullRomClosed)(points)
+
+  const pathPoints = [
+    points.at(-1),
+    ...points.slice(0, -1),
+  ]
+  const outline = d3.line().curve(d3.curveCatmullRomClosed)(pathPoints)
 
   const svg = d3
     .select(container)

@@ -123,6 +123,10 @@ body {
   height: auto;
 }
 
+.position-chart svg text {
+  fill: var(--text);
+}
+
 .status-band {
   opacity: 0.2;
 }
