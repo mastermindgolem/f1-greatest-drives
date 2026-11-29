@@ -3,6 +3,7 @@ import { loadRace } from './data/loadRace.js'
 import { createRaceClock } from './clock.js'
 import { createClockReadout } from './views/clockReadout.js'
 import { createControls } from './views/controls.js'
+import { createPositionChart } from './views/positionChart.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = document.querySelector('#app')
@@ -37,4 +38,16 @@ if (data) {
     end: endTime,
     jumpSeconds: data.laps[data.race.focusDriver].find((lap) => lap.lapTime)?.lapTime ?? 90,
   })
+
+  const positionSection = document.createElement('section')
+  positionSection.className = 'position-chart'
+
+  const positionHeader = document.createElement('h2')
+  positionHeader.textContent = 'Position by Lap'
+
+  const positionContainer = document.createElement('div')
+  positionSection.append(positionHeader, positionContainer)
+  app.append(positionSection)
+
+  createPositionChart(positionContainer, data)
 }

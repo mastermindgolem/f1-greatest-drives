@@ -36,3 +36,14 @@
 .status-RED {
   fill: #dc2626;
 }
+
+.position-chart {
+  margin-top: 2rem;
+  max-width: 900px;
+}
+
+.position-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
