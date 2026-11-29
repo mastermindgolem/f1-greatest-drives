@@ -1,7 +1,95 @@
+/* ---------- Theme & layout ---------- */
+:root {
+  --bg: #0f1115;
+  --text: #e8eaed;
+  --muted: #8a9099;
+  --track-edge: #3a3f48;
+  --track-surface: #c9ced6;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2rem;
+}
+
+.race-header {
+  padding: 12px 20px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.race-header strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.load-error {
+  padding: 20px;
+  color: #ff8a80;
+}
+
+/* ---------- Track map ---------- */
+.map {
+  height: min(60vh, 640px);
+  min-height: 320px;
+}
+
+.track-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.track-edge,
+.track-surface,
+.start-line {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-edge {
+  stroke: var(--track-edge);
+  stroke-width: 12px;
+}
+
+.track-surface {
+  stroke: var(--track-surface);
+  stroke-width: 4px;
+}
+
+.start-line {
+  stroke: #e10600;
+  stroke-width: 3px;
+}
+
+.corner-labels text {
+  fill: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* ---------- Clock & controls ---------- */
 .clock-readout {
   align-items: center;
   display: flex;
   gap: 0.75rem;
+  padding: 0 20px;
 }
 
 .clock-readout time {
@@ -14,6 +102,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.75rem;
+  padding: 0 20px;
 }
 
 .race-controls input[type='range'] {
@@ -21,8 +110,21 @@
   width: min(40rem, 70vw);
 }
 
+/* ---------- Position chart ---------- */
+.position-chart {
+  margin-top: 2rem;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+.position-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .status-band {
-  opacity: 0.20;
+  opacity: 0.2;
 }
 
 .status-VSC {
@@ -43,23 +145,12 @@
 }
 
 .position-playhead {
-  stroke: #111827;
+  stroke: var(--text);
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
 
 .current-position {
-  stroke: white;
+  stroke: var(--bg);
   stroke-width: 2;
-}
-
-.position-chart {
-  margin-top: 2rem;
-  max-width: 900px;
-}
-
-.position-chart svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
