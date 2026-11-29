@@ -49,5 +49,5 @@ if (data) {
   positionSection.append(positionHeader, positionContainer)
   app.append(positionSection)
 
-  createPositionChart(positionContainer, data)
+  createPositionChart(positionContainer, data, clock)
 }

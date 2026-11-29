@@ -1,32 +1,15 @@
 import * as d3 from 'd3'
+import { lapAtTime, positionAtLap } from '../data/laps.js'
 
-function lapAtTime(time, laps) {
-  let previousLap = 0
-
-  for (const lap of laps) {
-    const start = lap.startTime
-    const end = lap.endTime
-    if (time < start) return previousLap
-    if (time <= end) {
-      const fraction = (time - start) / (end - start)
-      return lap.lapNumber - 1 + fraction
-    }
-
-    previousLap = lap.lapNumber
-  }
-
-  return previousLap
-}
-
-export function createPositionChart(container, data) {
+export function createPositionChart(container, data, clock) {
   const focus = data.race.focusDriver
   const width = 800
   const height = 420
   const margin = {
-    top: 35,
+    top: 55,
     right: 45,
     bottom: 35,
-    left: 45
+    left: 60,
   }
 
   const svg = d3.select(container)
@@ -76,6 +59,15 @@ export function createPositionChart(container, data) {
     .attr('width', d => Math.max(1, x(d.x1) - x(d.x0)))
     .attr('height', height - margin.top - margin.bottom)
 
+  plot.selectAll('.red-flag-marker')
+    .data(bands.filter(band => band.type === 'RED'))
+    .join('line')
+    .attr('class', 'red-flag-marker')
+    .attr('x1', band => x(band.x0))
+    .attr('x2', band => x(band.x0))
+    .attr('y1', margin.top)
+    .attr('y2', height - margin.bottom)
+
   const statusTypes = [...new Set(bands.map(band => band.type))]
   const legend = svg.append('g')
     .attr('class', 'status-legend')
@@ -88,7 +80,7 @@ export function createPositionChart(container, data) {
     .attr('transform', (_type, index) => `translate(${index * 70}, 0)`)
 
   legendItems.append('rect')
-    .attr('class', type => `status-band status-${type}`)
+    .attr('class', type => `status-swatch status-${type}`)
     .attr('width', 10)
     .attr('height', 10)
 
@@ -113,26 +105,51 @@ export function createPositionChart(container, data) {
         .tickFormat(position => `P${position}`),
     )
 
-  const color = driver?.teamColor ?? '#2563eb'
+  const color = driver.teamColor
 
   const line = d3.line()
     .x(point => x(point.lap))
     .y(point => y(point.position))
 
-  plot.append('path')
+  const clipId = 'position-chart-reveal'
+
+  const clipPath = svg.append('defs')
+    .append('clipPath')
+    .attr('id', clipId)
+
+  const revealRect = clipPath.append('rect')
+    .attr('x', 0)
+    .attr('y', 0)
+    .attr('width', 0)
+    .attr('height', height)
+
+  const revealed = plot.append('g')
+    .attr('clip-path', `url(#${clipId})`)
+
+  revealed.append('path')
     .datum(points)
     .attr('fill', 'none')
     .attr('stroke', color)
     .attr('stroke-width', 3)
     .attr('d', line)
 
-  plot.selectAll('.position-point')
+  revealed.selectAll('.position-point')
     .data(points)
     .join('circle')
     .attr('class', 'position-point')
     .attr('cx', point => x(point.lap))
     .attr('cy', point => y(point.position))
     .attr('r', 3)
+    .attr('fill', color)
+
+  const playhead = plot.append('line')
+    .attr('class', 'position-playhead')
+    .attr('y1', margin.top)
+    .attr('y2', height - margin.bottom)
+
+  const currentDot = plot.append('circle')
+    .attr('class', 'current-position')
+    .attr('r', 6)
     .attr('fill', color)
 
   svg.append('text')
@@ -144,7 +161,26 @@ export function createPositionChart(container, data) {
   svg.append('text')
     .attr('transform', 'rotate(-90)')
     .attr('x', -height / 2)
-    .attr('y', 8)
+    .attr('y', 14)
     .attr('text-anchor', 'middle')
     .text('Position')
+
+  const unsubscribe = clock.subscribe(({ t }) => {
+    const lap = lapAtTime(t, laps)
+    const xPosition = x(lap)
+    const position = positionAtLap(lap, points)
+
+    playhead
+      .attr('x1', xPosition)
+      .attr('x2', xPosition)
+
+    revealRect
+      .attr('width', Math.max(0, xPosition))
+
+    currentDot
+      .attr('cx', xPosition)
+      .attr('cy', y(position))
+  })
+
+  return unsubscribe
 }

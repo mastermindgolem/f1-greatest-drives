@@ -37,6 +37,22 @@
   fill: #dc2626;
 }
 
+.red-flag-marker {
+  stroke: #dc2626;
+  stroke-width: 2;
+}
+
+.position-playhead {
+  stroke: #111827;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.current-position {
+  stroke: white;
+  stroke-width: 2;
+}
+
 .position-chart {
   margin-top: 2rem;
   max-width: 900px;
