@@ -1,6 +1,11 @@
 import * as d3 from 'd3'
 import { gapsAtTime } from '../data/gaps.js'
 import { distanceAt } from '../data/positions.js'
+import {
+  raceStatusAtTime,
+  raceStatusLabel,
+  raceStatusNote,
+} from '../data/raceStatus.js'
 
 export function createGapPanel(container, data, clock, selection) {
   const width = 800
@@ -12,8 +17,34 @@ export function createGapPanel(container, data, clock, selection) {
   }
   const baselineY = 120
   const focus = data.race.focusDriver
+  const root = d3.select(container)
 
-  const svg = d3.select(container)
+  const summary = root.append('div')
+    .attr('class', 'gap-panel-summary')
+
+  summary.append('strong')
+    .text(`Around ${focus}`)
+
+  const position = summary.append('span')
+    .attr('class', 'gap-panel-position')
+
+  const leaderGap = summary.append('span')
+    .attr('class', 'gap-panel-leader')
+
+  summary.append('span')
+    .attr('class', 'gap-panel-mode')
+    .text('Time gaps · ±15s')
+
+  const statusRow = root.append('div')
+    .attr('class', 'gap-status-row')
+
+  const statusPill = statusRow.append('span')
+    .attr('class', 'gap-status-pill')
+
+  const statusNote = statusRow.append('span')
+    .attr('class', 'gap-status-note')
+
+  const svg = root
     .append('svg')
     .attr('class', 'gap-ruler')
     .attr('viewBox', `0 0 ${width} ${height}`)
@@ -27,6 +58,34 @@ export function createGapPanel(container, data, clock, selection) {
     .clamp(true)
 
   const plot = svg.append('g')
+
+  plot.append('rect')
+    .attr('class', 'gap-beyond gap-beyond-ahead')
+    .attr('x', margin.left - 12)
+    .attr('y', baselineY - 22)
+    .attr('width', 12)
+    .attr('height', 44)
+
+  plot.append('rect')
+    .attr('class', 'gap-beyond gap-beyond-behind')
+    .attr('x', x(windowSeconds))
+    .attr('y', baselineY - 22)
+    .attr('width', 12)
+    .attr('height', 44)
+
+  const drsAhead = plot.append('rect')
+    .attr('class', 'gap-drs gap-drs-ahead')
+    .attr('x', x(-1))
+    .attr('y', baselineY - 22)
+    .attr('width', x(0) - x(-1))
+    .attr('height', 44)
+
+  const drsBehind = plot.append('rect')
+    .attr('class', 'gap-drs gap-drs-behind')
+    .attr('x', x(0))
+    .attr('y', baselineY - 22)
+    .attr('width', x(1) - x(0))
+    .attr('height', 44)
 
   plot.append('line')
     .attr('class', 'gap-baseline')
@@ -71,9 +130,15 @@ export function createGapPanel(container, data, clock, selection) {
         .attr('fill', driver => driver.teamColor)
 
       lane.append('text')
+        .attr('class', 'gap-dot-code')
         .attr('y', -10)
         .attr('text-anchor', 'middle')
         .text(driver => driver.code)
+
+      lane.append('text')
+        .attr('class', 'gap-dot-value')
+        .attr('y', 22)
+        .attr('text-anchor', 'middle')
 
       return group
     })
@@ -106,17 +171,41 @@ export function createGapPanel(container, data, clock, selection) {
     .attr('text-anchor', 'middle')
     .text(focus)
 
-  const message = plot.append('text')
-    .attr('class', 'gap-suspended-message')
-    .attr('x', width / 2)
-    .attr('y', 35)
-    .attr('text-anchor', 'middle')
-    .text('Race suspended')
-    .style('display', 'none')
+  let currentGaps = new Map()
+  let hovered = null
+  let selected = new Set([focus])
+
+  function updateLabels() {
+    const values = [...currentGaps.values()]
+    const closestAhead = values
+      .filter(gap => gap.gap < 0)
+      .sort((a, b) => b.gap - a.gap)[0]
+    const closestBehind = values
+      .filter(gap => gap.gap > 0)
+      .sort((a, b) => a.gap - b.gap)[0]
+    const labelled = new Set([
+      closestAhead?.code,
+      closestBehind?.code,
+      hovered,
+      ...selected,
+    ])
+
+    cars.select('.gap-dot-code')
+      .classed('gap-label-visible', driver => labelled.has(driver.code))
+
+    cars.select('.gap-dot-value')
+      .classed('gap-label-visible', driver => labelled.has(driver.code))
+      .text(driver => {
+        const gap = currentGaps.get(driver.code)?.gap
+        return gap === undefined ? '' : `${gap >= 0 ? '+' : ''}${gap.toFixed(1)}s`
+      })
+  }
 
   const unsubscribeClock = clock.subscribe(({ t }) => {
-    const gaps = gapsAtTime(data, t)
+    const status = raceStatusAtTime(data, t)
+    const gaps = status === 'racing' ? gapsAtTime(data, t) : null
     const gapByCode = new Map(gaps?.map(gap => [gap.code, gap]) ?? [])
+    currentGaps = gapByCode
 
     const runningOrder = data.race.drivers
       .filter(driver => driver.laps > 0)
@@ -125,6 +214,26 @@ export function createGapPanel(container, data, clock, selection) {
         distance: distanceAt(data.timeline, driver.code, t),
       }))
       .sort((a, b) => b.distance - a.distance)
+
+    const focusPosition = runningOrder.findIndex(
+      driver => driver.code === focus,
+    ) + 1
+
+    const leader = gaps
+      ?.filter(gap => gap.gap < 0)
+      .sort((a, b) => a.gap - b.gap)[0]
+    const panelBehind = gaps
+      ?.filter(gap => gap.gap > 0)
+      .sort((a, b) => a.gap - b.gap)[0]
+
+    position.text(focusPosition ? `P${focusPosition}` : '')
+    leaderGap.text(
+      leader
+        ? `+${Math.abs(leader.gap).toFixed(1)}s to the lead`
+        : panelBehind
+          ? `leading by ${panelBehind.gap.toFixed(1)}s`
+          : ''
+    )
 
     const laneByCode = new Map(
       runningOrder.map((driver, rank) => [driver.code, rank % 4]),
@@ -149,6 +258,16 @@ export function createGapPanel(container, data, clock, selection) {
     const aheadCount = gaps?.filter(gap => gap.gap < -windowSeconds).length ?? 0
     const behindCount = gaps?.filter(gap => gap.gap > windowSeconds).length ?? 0
 
+    const closestAhead = gaps
+      ?.filter(gap => gap.gap < 0)
+      .sort((a, b) => b.gap - a.gap)[0]
+    const closestBehind = gaps
+      ?.filter(gap => gap.gap > 0)
+      .sort((a, b) => a.gap - b.gap)[0]
+
+    drsAhead.classed('gap-drs-active', closestAhead?.gap >= -1)
+    drsBehind.classed('gap-drs-active', closestBehind?.gap <= 1)
+
     edgeLabels
       .classed('gap-edge-hidden', d => (
         d.side === 'ahead' ? aheadCount === 0 : behindCount === 0
@@ -158,16 +277,24 @@ export function createGapPanel(container, data, clock, selection) {
         return `${d.side === 'ahead' ? '−' : '+'}${count}`
       })
 
-    svg.classed('gap-panel-suspended', gaps === null)
-    message.style('display', gaps === null ? null : 'none')
+    const suspended = status !== 'racing'
+    svg.classed('gap-panel-suspended', suspended)
+    statusPill
+      .attr('class', `gap-status-pill status-${status}`)
+      .text(raceStatusLabel(status))
+    statusNote.text(raceStatusNote(status))
+    updateLabels()
   })
 
-  const unsubscribeSelection = selection.subscribe(({ hovered }) => {
+  const unsubscribeSelection = selection.subscribe(state => {
+    hovered = state.hovered
+    selected = state.selected
     cars
       .classed('gap-dot-hovered', driver => driver.code === hovered)
       .classed('gap-dot-dimmed', driver => (
         hovered !== null && driver.code !== hovered
       ))
+    updateLabels()
   })
 
   return () => {

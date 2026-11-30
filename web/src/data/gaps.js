@@ -1,13 +1,10 @@
 import { distanceAt } from './positions.js'
+import { raceStatusAtTime } from './raceStatus.js'
 
 export function gapsAtTime(data, time) {
   const focus = data.race.focusDriver
 
-  const suspended = data.race.trackStatus.some(
-    status => time >= status.start && time <= status.end,
-  )
-
-  if (suspended) return null
+  if (raceStatusAtTime(data, time) !== 'racing') return null
 
   const focusDistance = distanceAt(data.timeline, focus, time)
 

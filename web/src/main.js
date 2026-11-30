@@ -62,10 +62,8 @@ if (data) {
   createPositionChart(positionSection.append('div').node(), data, clock, selection)
 
   const gapSection = app.append('section').attr('class', 'gap-chart')
-  gapSection.append('h2').text('Gap to Leader')
   createGapChart(gapSection.append('div').node(), data, clock)
 
   const gapPanel = app.append('section').attr('class', 'gap-panel')
-  gapPanel.append('h2').text('Gap Ruler')
   createGapPanel(gapPanel.append('div').node(), data, clock, selection)
 }

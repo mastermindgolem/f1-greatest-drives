@@ -196,8 +196,20 @@ body {
   border: 2px solid;
   border-radius: 999px;
   background: transparent;
-  color: var(--text);
+  color: var(--muted);
   padding: 0.25rem 0.6rem;
+  transition: background-color 150ms, color 150ms, opacity 150ms;
+}
+
+.driver-chips button[aria-pressed='true'] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--chip-color) 28%, transparent);
+}
+
+.driver-chips button[aria-disabled='true'] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--chip-color) 35%, transparent);
+  cursor: default;
 }
 
 .driver-chip-dimmed {
@@ -232,13 +244,55 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  transition: opacity 300ms;
+}
+
+.gap-chart svg.gap-chart-suspended {
+  opacity: 0.55;
+}
+
+.gap-chart-header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.gap-chart-header h2 {
+  margin: 0;
+}
+
+.gap-chart-readout {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.gap-chart-note,
+.gap-status-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.gap-status-ribbon rect {
+  opacity: 0.45;
+}
+
+.gap-status-legend text {
+  fill: var(--text);
+  font-size: 10px;
 }
 
 .gap-line {
   fill: none;
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+
+.gap-ghost-line {
+  fill: none;
   stroke: var(--muted);
-  stroke-width: 2.5px;
-  opacity: 0.65;
+  stroke-width: 1.5px;
+  opacity: 0.3;
 }
 
 .gap-status-line {
@@ -252,8 +306,14 @@ body {
   fill: var(--text);
 }
 
+.gap-current-dot {
+  stroke: var(--bg);
+  stroke-width: 2px;
+}
+
 .gap-zero-line {
-  stroke: var(--muted);
+  stroke: var(--text);
+  stroke-width: 2px;
   stroke-dasharray: 4 3;
 }
 
@@ -269,6 +329,56 @@ body {
   padding: 0 20px;
 }
 
+.gap-panel-summary {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.gap-panel-mode {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.gap-panel-position,
+.gap-panel-leader {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.gap-status-row {
+  align-items: baseline;
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.gap-status-pill {
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.7rem;
+  padding: 0.15rem 0.5rem;
+}
+
+.gap-status-pill.status-red {
+  border-color: #dc2626;
+}
+
+.gap-status-pill.status-sc {
+  border-color: #f97316;
+}
+
+.gap-status-pill.status-vsc {
+  border-color: #eab308;
+}
+
+.gap-status-pill.status-finished {
+  border-color: var(--text);
+}
+
 .gap-ruler {
   display: block;
   width: 100%;
@@ -281,12 +391,39 @@ body {
 }
 
 .gap-baseline {
-  stroke: var(--muted);
+  stroke: #3a414b;
   stroke-width: 2px;
+  transition: opacity 300ms;
 }
 
 .gap-tick line {
   stroke: var(--muted);
+}
+
+.gap-tick {
+  transition: opacity 300ms;
+}
+
+.gap-beyond {
+  fill: #3a414b;
+  opacity: 0.35;
+}
+
+.gap-drs {
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.gap-drs-active {
+  opacity: 0.18;
+}
+
+.gap-drs-ahead {
+  fill: #22c55e;
+}
+
+.gap-drs-behind {
+  fill: #f59e0b;
 }
 
 .gap-focus circle {
@@ -301,6 +438,7 @@ body {
 
 .gap-dot {
   cursor: pointer;
+  transition: opacity 250ms;
 }
 
 .gap-dot-lane {
@@ -313,12 +451,27 @@ body {
 }
 
 .gap-dot text {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .gap-dot-hidden {
-  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gap-dot-code,
+.gap-dot-value {
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.gap-dot-value {
+  font-size: 11px;
+}
+
+.gap-label-visible {
+  opacity: 1;
 }
 
 .gap-edge-label {
@@ -343,11 +496,6 @@ body {
 .gap-ruler.gap-panel-suspended .gap-cars,
 .gap-ruler.gap-panel-suspended .gap-edge-label {
   opacity: 0.45;
-}
-
-.gap-suspended-message {
-  fill: var(--text);
-  font-size: 13px;
 }
 
 .driver-chips button {
