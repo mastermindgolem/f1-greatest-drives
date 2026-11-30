@@ -10,6 +10,7 @@ import { createCars } from './views/cars.js'
 import { createSelection } from './selection.js'
 import { createDriverChips } from './views/driverChips.js'
 import { createGapChart } from './views/gapChart.js'
+import { createGapPanel } from './views/gapPanel.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
@@ -60,4 +61,8 @@ if (data) {
   const gapSection = app.append('section').attr('class', 'gap-chart')
   gapSection.append('h2').text('Gap to Leader')
   createGapChart(gapSection.append('div').node(), data, clock)
+
+  const gapPanel = app.append('section').attr('class', 'gap-panel')
+  gapPanel.append('h2').text('Gap Ruler')
+  createGapPanel(gapPanel.append('div').node(), data, clock, selection)
 }

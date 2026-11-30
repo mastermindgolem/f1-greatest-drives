@@ -262,3 +262,90 @@ body {
   stroke-width: 1.5px;
   stroke-dasharray: 4 3;
 }
+
+.gap-panel {
+  margin-top: 2rem;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+.gap-ruler {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gap-ruler text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.gap-baseline {
+  stroke: var(--muted);
+  stroke-width: 2px;
+}
+
+.gap-tick line {
+  stroke: var(--muted);
+}
+
+.gap-focus circle {
+  stroke: var(--bg);
+  stroke-width: 2px;
+}
+
+.gap-focus text {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.gap-dot {
+  cursor: pointer;
+}
+
+.gap-dot-lane {
+  transition: transform 200ms ease;
+}
+
+.gap-dot circle {
+  stroke: var(--bg);
+  stroke-width: 1.5px;
+}
+
+.gap-dot text {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.gap-dot-hidden {
+  display: none;
+}
+
+.gap-edge-label {
+  font-weight: 700;
+}
+
+.gap-edge-hidden {
+  display: none;
+}
+
+.gap-dot-hovered circle {
+  stroke: var(--text);
+  stroke-width: 3px;
+}
+
+.gap-dot-dimmed {
+  opacity: 0.25;
+}
+
+.gap-ruler.gap-panel-suspended .gap-baseline,
+.gap-ruler.gap-panel-suspended .gap-tick,
+.gap-ruler.gap-panel-suspended .gap-cars,
+.gap-ruler.gap-panel-suspended .gap-edge-label {
+  opacity: 0.45;
+}
+
+.gap-suspended-message {
+  fill: var(--text);
+  font-size: 13px;
+}

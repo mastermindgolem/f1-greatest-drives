@@ -174,7 +174,7 @@ function interpolateGap(lap, points) {
 }
 
 function interpolatePoint(lap, points) {
-  gaps = interpolateGap(lap, points)
+  const gaps = interpolateGap(lap, points)
   if (gaps === null) return null
   return { lap, gap: gaps }
 }
