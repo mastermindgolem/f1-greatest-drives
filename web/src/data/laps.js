@@ -53,3 +53,57 @@ export function positionPoints(driver, laps) {
 
   return [gridPoint, ...lapPoints]
 }
+
+export function gapPoints(laps, focusCode, trackStatus) {
+  const focusLaps = laps[focusCode] ?? []
+  const points = []
+
+  for (let i = 0; i < focusLaps.length; i++) {
+    const focusLap = focusLaps[i]
+
+    if (focusLap.position === null || focusLap.endTime === null) {
+      points.push({
+        lap: focusLap.lapNumber,
+        gap: null,
+      })
+      continue
+    }
+
+    const compPos = focusLap.position === 1 ? 2 : 1
+
+    const compLap = Object.values(laps)
+      .map(laps => laps.find(lap =>
+        lap.lapNumber === focusLap.lapNumber &&
+        lap.position === compPos &&
+        lap.endTime !== null
+      ))
+      .find(lap => lap !== undefined)
+
+    if (!compLap) {
+      points.push({
+        lap: focusLap.lapNumber,
+        gap: null,
+      })
+      continue
+    }
+
+    const underControl = trackStatus.some(status =>
+      focusLap.startTime < status.end && focusLap.endTime > status.start
+    )
+
+    const prevLap = focusLaps[i - 1]
+
+    const rsLap =
+      prevLap?.endTime !== null &&
+      prevLap?.endTime !== undefined &&
+      focusLap.startTime !== null &&
+      focusLap.startTime - prevLap.endTime > 0.02
+
+    points.push({
+      lap: focusLap.lapNumber,
+      gap: underControl || rsLap ? null : focusLap.endTime - compLap.endTime
+    })
+  }
+
+  return points
+}

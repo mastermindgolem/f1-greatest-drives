@@ -123,7 +123,8 @@ body {
   height: auto;
 }
 
-.position-chart svg text {
+.position-chart svg text,
+.gap-chart svg text {
   fill: var(--text);
 }
 
@@ -219,4 +220,45 @@ body {
 .car-hovered {
   stroke: var(--text);
   stroke-width: 3px;
+}
+
+.gap-chart {
+  margin-top: 2rem;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+.gap-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gap-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5px;
+  opacity: 0.65;
+}
+
+.gap-status-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5px;
+  stroke-dasharray: 5 4;
+}
+
+.gap-point {
+  fill: var(--text);
+}
+
+.gap-zero-line {
+  stroke: var(--muted);
+  stroke-dasharray: 4 3;
+}
+
+.gap-playhead {
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
 }

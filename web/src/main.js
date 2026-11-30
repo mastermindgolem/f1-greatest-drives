@@ -9,6 +9,7 @@ import { createTrackMap } from './views/trackMap.js'
 import { createCars } from './views/cars.js'
 import { createSelection } from './selection.js'
 import { createDriverChips } from './views/driverChips.js'
+import { createGapChart } from './views/gapChart.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
@@ -55,4 +56,8 @@ if (data) {
   const positionSection = app.append('section').attr('class', 'position-chart')
   positionSection.append('h2').text('Position by Lap')
   createPositionChart(positionSection.append('div').node(), data, clock, selection)
+
+  const gapSection = app.append('section').attr('class', 'gap-chart')
+  gapSection.append('h2').text('Gap to Leader')
+  createGapChart(gapSection.append('div').node(), data, clock)
 }
