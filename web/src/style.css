@@ -349,3 +349,35 @@ body {
   fill: var(--text);
   font-size: 13px;
 }
+
+.driver-chips button {
+  color: var(--muted);
+  background: transparent;
+  transition: background-color 150ms, color 150ms, opacity 150ms;
+}
+
+.driver-chips button[aria-pressed='true'] {
+  color: var(--text);
+  background: color-mix(
+    in srgb,
+    var(--chip-color) 28%,
+    transparent
+  );
+}
+
+.driver-chips button[aria-disabled='true'] {
+  color: var(--text);
+  background: color-mix(
+    in srgb,
+    var(--chip-color) 35%,
+    transparent
+  );
+  cursor: default;
+}
+
+.driver-chips-hint {
+  width: 100%;
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

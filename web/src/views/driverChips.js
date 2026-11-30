@@ -9,6 +9,7 @@ export function createDriverChips(container, data, selection) {
     button.type = 'button'
     button.textContent = driver.code
     button.style.borderColor = driver.teamColor
+    button.style.setProperty('--chip-color', driver.teamColor)
     button.setAttribute('aria-label', `Toggle ${driver.code}`)
 
     if (driver.code === focus) {

@@ -51,6 +51,9 @@ if (data) {
   })
 
   const chipsSection = app.append('section').attr('class', 'driver-chips')
+  chipsSection.append('p')
+    .attr('class', 'driver-chips-hint')
+    .text('Click to show drivers on the chart')
 
   createDriverChips(chipsSection.node(), data, selection)
 
