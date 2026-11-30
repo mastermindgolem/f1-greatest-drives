@@ -1,7 +1,7 @@
 import * as d3 from 'd3'
 import { distanceAt } from '../data/positions.js'
 
-export function createCars(trackPath, data, clock) {
+export function createCars(trackPath, data, clock, selection) {
   const svg = d3.select(trackPath.ownerSVGElement)
   const totalLength = trackPath.getTotalLength()
   const focus = data.race.focusDriver
@@ -39,6 +39,14 @@ export function createCars(trackPath, data, clock) {
     .attr('class', driver => driver.code === focus ? 'car car-focus' : 'car')
     .attr('r', driver => driver.code === focus ? 7 : 5)
     .attr('fill', driver => driver.teamColor)
+    .on('mouseenter', (_event, driver) => selection.setHovered(driver.code))
+    .on('mouseleave', () => selection.setHovered(null))
+
+  const unsubscribeSelection = selection.subscribe(({ hovered }) => {
+    cars
+      .classed('car-hovered', driver => driver.code === hovered)
+      .classed('car-dimmed', driver => hovered !== null && driver.code !== hovered)
+  })
 
   const unsubscribe = clock.subscribe(({ t }) => {
     cars.each(function (driver) {
@@ -54,5 +62,8 @@ export function createCars(trackPath, data, clock) {
     })
   })
 
-  return unsubscribe
+  return () => {
+    unsubscribe()
+    unsubscribeSelection()
+  }
 }

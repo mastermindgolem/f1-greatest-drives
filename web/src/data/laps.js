@@ -37,3 +37,19 @@ export function positionAtLap(lap, points) {
 
   return points.at(-1).position
 }
+
+export function positionPoints(driver, laps) {
+  const gridPoint = {
+    lap: 0,
+    position: driver.grid,
+  }
+
+  const lapPoints = laps
+    .filter(lap => lap.position !== null)
+    .map(lap => ({
+      lap: lap.lapNumber,
+      position: lap.position,
+    }))
+
+  return [gridPoint, ...lapPoints]
+}
