@@ -31,7 +31,8 @@ moments:
     driver: "STR"
   - id: 2
     lap: 1
-    title: "First lap [word]"
+    title: "First lap charge"
+    corner: 15
     text: "P15 -> P11: Verstappen cuts through the field on the first lap, overtaking [a], [b], [c], and [d]."
     clip:
       video: main

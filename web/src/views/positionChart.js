@@ -1,7 +1,7 @@
 import * as d3 from 'd3'
 import { lapAtTime, positionAtLap, positionPoints } from '../data/laps.js'
 
-export function createPositionChart(container, data, clock, selection) {
+export function createPositionChart(container, data, clock, selection, momentState, selectMoment) {
   const focus = data.race.focusDriver
   const width = 800
   const height = 420
@@ -24,6 +24,7 @@ export function createPositionChart(container, data, clock, selection) {
   const laps = data.laps[focus]
 
   const focusPoints = positionPoints(driver, laps)
+  const sameLapOffset = 7
 
   function getDriver(code) {
     return data.race.drivers.find(driver => driver.code === code)
@@ -108,8 +109,32 @@ export function createPositionChart(container, data, clock, selection) {
     .call(
       d3.axisLeft(y)
         .ticks(data.race.drivers.length)
-        .tickFormat(position => `P${position}`),
+        .tickFormat(position => `P${position}`)
     )
+
+  const momentLayer = plot.append('g')
+    .attr('class', 'moment-markers')
+
+  const momentMarkers = momentLayer
+    .selectAll('.moment-marker')
+    .data(data.moments, moment => moment.id)
+    .join('circle')
+    .attr('class', 'moment-marker')
+    .attr('tabindex', 0)
+    .attr('role', 'button')
+    .attr('aria-label', moment => `Moment: ${moment.title}`)
+    .attr('cx', (moment, index) => x(moment.lap) + (moment.lap === 0 ? (index % 2 === 0 ? -sameLapOffset : sameLapOffset) : 0))
+    .attr('cy', moment => y(positionAtLap(moment.lap, focusPoints)))
+    .attr('r', 6)
+    .on('click', (_event, moment) => {
+      selectMoment(data.moments.indexOf(moment))
+    })
+    .on('keydown', (event, moment) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+
+      event.preventDefault()
+      selectMoment(data.moments.indexOf(moment))
+    })
 
   const color = driver.teamColor
 
@@ -216,8 +241,17 @@ export function createPositionChart(container, data, clock, selection) {
       .attr('cy', y(position))
   })
 
+  const unsubscribeMoments = momentState.subscribe(({ index }) => {
+    momentMarkers
+      .classed('moment-marker-selected', (_moment, i) => i === index)
+      .attr('r', (_moment, i) => i === index ? 9 : 6)
+  })
+
+  momentLayer.raise()
+
   return () => {
     unsubscribeClock()
     unsubscribeSelection()
+    unsubscribeMoments()
   }
 }

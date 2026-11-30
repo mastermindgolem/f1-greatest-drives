@@ -529,3 +529,61 @@ body {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.moment-marker {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 2px;
+  cursor: pointer;
+}
+
+.moment-marker-selected {
+  fill: var(--text);
+  stroke-width: 3px;
+}
+
+.moment-map-marker {
+  cursor: pointer;
+}
+
+.moment-map-diamond {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+
+.moment-map-marker-selected .moment-map-diamond {
+  fill: var(--text);
+  stroke-width: 3px;
+}
+
+.moment-section {
+  max-width: 900px;
+  margin-top: 2rem;
+  padding: 0 20px;
+}
+
+.moment-card {
+  border-left: 3px solid var(--text);
+  padding: 0.75rem 1rem;
+}
+
+.moment-card-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.moment-card h2 {
+  margin: 0.25rem 0;
+}
+
+.moment-card-text {
+  margin: 0.5rem 0;
+}
+
+.moment-card-position {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

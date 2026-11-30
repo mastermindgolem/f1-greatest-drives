@@ -11,6 +11,9 @@ import { createSelection } from './selection.js'
 import { createDriverChips } from './views/driverChips.js'
 import { createGapChart } from './views/gapChart.js'
 import { createGapPanel } from './views/gapPanel.js'
+import { createMomentState } from './momentState.js'
+import { createMomentMarkers } from './views/momentMarkers.js'
+import { createMomentCard } from './views/momentCard.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
@@ -40,7 +43,23 @@ if (data) {
   const clock = createRaceClock(endTime, { speed: 30 })
   const selection = createSelection(race.focusDriver)
 
+  const momentState = createMomentState(data.moments)
+
+  function selectMoment(index) {
+    momentState.select(index)
+    clock.pause()
+    clock.seek(data.moments[index].time)
+  }
+
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      momentState.select(null)
+    }
+  })
+
   createCars(trackMap.trackPath, data, clock, selection)
+
+  createMomentMarkers(trackMap.trackPath, data, momentState, selectMoment)
 
   createClockReadout(app.append('div').attr('class', 'clock-readout').node(), clock)
 
@@ -59,10 +78,19 @@ if (data) {
 
   const positionSection = app.append('section').attr('class', 'position-chart')
   positionSection.append('h2').text('Position by Lap')
-  createPositionChart(positionSection.append('div').node(), data, clock, selection)
+  createPositionChart(
+    positionSection.append('div').node(),
+    data,
+    clock,
+    selection,
+    momentState,
+    selectMoment,
+  )
 
   const gapSection = app.append('section').attr('class', 'gap-chart')
   createGapChart(gapSection.append('div').node(), data, clock)
+  const momentCard = app.append('section').attr('class', 'moment-section')
+  createMomentCard(momentCard.append('div').node(), data, momentState)
 
   const gapPanel = app.append('section').attr('class', 'gap-panel')
   createGapPanel(gapPanel.append('div').node(), data, clock, selection)
