@@ -1,7 +1,7 @@
 import * as d3 from 'd3'
-import { lapAtTime, positionAtLap } from '../data/laps.js'
+import { lapAtTime, positionAtLap, positionPoints } from '../data/laps.js'
 
-export function createPositionChart(container, data, clock) {
+export function createPositionChart(container, data, clock, selection) {
   const focus = data.race.focusDriver
   const width = 800
   const height = 420
@@ -23,17 +23,23 @@ export function createPositionChart(container, data, clock) {
   if (!driver) throw new Error(`Focus driver ${focus} is missing from race.json`)
   const laps = data.laps[focus]
 
-  const points = [
-    {
-      lap: 0,
-      position: driver.grid
-    },
-    ...laps.filter(lap => lap.position !== null)
-    .map(lap => ({
-      lap: lap.lapNumber,
-      position: lap.position
-    }))
-  ]
+  const focusPoints = positionPoints(driver, laps)
+
+  function getDriver(code) {
+    return data.race.drivers.find(driver => driver.code === code)
+  }
+
+  function getPoints(code) {
+    const driver = getDriver(code)
+
+    return positionPoints(driver, data.laps[code])
+  }
+
+  function orderedCodes(selected) {
+    const otherCodes = [...selected].filter(code => code !== focus)
+
+    return [...otherCodes, focus]
+  }
 
   const x = d3.scaleLinear()
     .domain([0, data.race.totalLaps])
@@ -126,21 +132,49 @@ export function createPositionChart(container, data, clock) {
   const revealed = plot.append('g')
     .attr('clip-path', `url(#${clipId})`)
 
-  revealed.append('path')
-    .datum(points)
-    .attr('fill', 'none')
-    .attr('stroke', color)
-    .attr('stroke-width', 3)
-    .attr('d', line)
+  const lineLayer = revealed.append('g')
+    .attr('class', 'driver-lines')
 
-  revealed.selectAll('.position-point')
-    .data(points)
-    .join('circle')
-    .attr('class', 'position-point')
-    .attr('cx', point => x(point.lap))
-    .attr('cy', point => y(point.position))
-    .attr('r', 3)
-    .attr('fill', color)
+  const hitLayer = revealed.append('g')
+    .attr('class', 'driver-line-hits')
+
+  function updateLines(selected, hovered) {
+    const codes = orderedCodes(selected)
+
+    const visibleLines = lineLayer
+      .selectAll('.driver-line')
+      .data(codes, code => code)
+      .join(
+        enter => enter.append('path').attr('class', 'driver-line'),
+        update => update,
+        exit => exit.remove()
+      )
+    visibleLines
+      .attr('d', code => line(getPoints(code)))
+      .attr('stroke', code => getDriver(code).teamColor)
+      .attr('stroke-width', code => {
+        if (code === focus) return code === hovered ? 5 : 3
+        return code === hovered ? 3 : 1.5
+      })
+      .attr('opacity', code => (hovered !== null && code !== hovered) ? 0.2 : 1)
+
+    const hitLines = hitLayer
+      .selectAll('.driver-line-hit')
+      .data(codes, code => code)
+      .join(
+        enter => enter.append('path').attr('class', 'driver-line-hit'),
+        update => update,
+        exit => exit.remove()
+      )
+    hitLines
+      .attr('d', code => line(getPoints(code)))
+      .on('mouseenter', (_event, code) => selection.setHovered(code))
+      .on('mouseleave', () => selection.setHovered(null))
+  }
+
+  const unsubscribeSelection = selection.subscribe(({ selected, hovered }) => {
+    updateLines(selected, hovered)
+  })
 
   const playhead = plot.append('line')
     .attr('class', 'position-playhead')
@@ -165,10 +199,10 @@ export function createPositionChart(container, data, clock) {
     .attr('text-anchor', 'middle')
     .text('Position')
 
-  const unsubscribe = clock.subscribe(({ t }) => {
+  const unsubscribeClock = clock.subscribe(({ t }) => {
     const lap = lapAtTime(t, laps)
     const xPosition = x(lap)
-    const position = positionAtLap(lap, points)
+    const position = positionAtLap(lap, focusPoints)
 
     playhead
       .attr('x1', xPosition)
@@ -182,5 +216,8 @@ export function createPositionChart(container, data, clock) {
       .attr('cy', y(position))
   })
 
-  return unsubscribe
+  return () => {
+    unsubscribeClock()
+    unsubscribeSelection()
+  }
 }
