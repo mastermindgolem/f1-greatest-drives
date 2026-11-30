@@ -6,6 +6,7 @@ import { createClockReadout } from './views/clockReadout.js'
 import { createControls } from './views/controls.js'
 import { createPositionChart } from './views/positionChart.js'
 import { createTrackMap } from './views/trackMap.js'
+import { createCars } from './views/cars.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
@@ -27,12 +28,14 @@ if (data) {
   header.append('strong').text(race.title)
   header.append('span').text(` · ${race.year} ${race.event}, ${race.circuit}`)
 
-  createTrackMap(app.append('div').attr('class', 'map').node(), data)
+  const trackMap = createTrackMap(app.append('div').attr('class', 'map').node(), data)
 
   const timelineDrivers = Object.values(data.timeline.drivers)
   const sampleCount = timelineDrivers[0]?.length ?? 0
   const endTime = data.timeline.start + (sampleCount - 1) * data.timeline.step
   const clock = createRaceClock(endTime, { speed: 30 })
+
+  createCars(trackMap.trackPath, data, clock)
 
   createClockReadout(app.append('div').attr('class', 'clock-readout').node(), clock)
 

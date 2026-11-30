@@ -158,3 +158,17 @@ body {
   stroke: var(--bg);
   stroke-width: 2;
 }
+
+.car {
+  stroke: var(--bg);
+  stroke-width: 1.5px;
+}
+
+.car-focus {
+  stroke-width: 2.5px;
+}
+
+.car-retired {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
