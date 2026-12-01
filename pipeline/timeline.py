@@ -5,6 +5,7 @@ import pandas as pd
 from fastf1.core import Lap, Session
 
 from models import LapData, LapRow, Timeline
+from official import build_official_positions
 
 
 def _race_seconds(session_time: pd.Series, race_start: float) -> np.ndarray:
@@ -107,4 +108,5 @@ def build_timeline(session: Session, race_start: float, laps: LapData, lap_lengt
         values[0] = 0
         values = np.maximum.accumulate(values)
         drivers[code] = [round(float(value), 3) for value in values]
-    return {"step": step, "start": 0, "drivers": drivers}
+    positions = build_official_positions(session, race_start, timeline_end)
+    return {"step": step, "start": 0, "drivers": drivers, "positions": positions}

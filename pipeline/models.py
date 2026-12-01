@@ -68,6 +68,9 @@ class Moment:
     clip: MomentClip | None = None
     corner: int | None = None
     driver: str | None = None
+    speed: float | None = None
+    endLap: int | None = None
+    endCorner: int | None = None
 
 
 def _parse_videos(raw: object) -> tuple[Video, ...]:
@@ -116,6 +119,20 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
         if not isinstance(item["title"], str) or not isinstance(item["text"], str):
             raise ValueError(f"moments[{index}].title and text must be strings")
 
+        end_lap = item.get("endLap")
+        if end_lap is not None and (not isinstance(end_lap, int) or isinstance(end_lap, bool) or end_lap < 0):
+            raise ValueError(f"moments[{index}].endLap must be a non-negative integer")
+
+        end_corner = item.get("endCorner")
+        if end_corner is not None and (not isinstance(end_corner, int) or isinstance(end_corner, bool)):
+            raise ValueError(f"moments[{index}].endCorner must be an integer")
+        if end_corner is not None and end_lap is None:
+            raise ValueError(f"moments[{index}].endCorner requires endLap")
+
+        speed = item.get("speed")
+        if speed is not None and (not isinstance(speed, (int, float)) or isinstance(speed, bool) or speed <= 0):
+            raise ValueError(f"moments[{index}].speed must be a positive number")
+
         driver = item.get("driver")
         if driver is not None and (not isinstance(driver, str) or len(driver) != 3 or driver.upper() != driver):
             raise ValueError(f"moments[{index}].driver must be a three-letter uppercase string")
@@ -155,7 +172,7 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
             if start >= end:
                 raise ValueError(f"moments[{index}].clip.start must be less than end")
             clip = MomentClip(videoId=video_id, start=float(start), end=float(end))
-        moments.append(Moment(id=item["id"], lap=item["lap"], title=item["title"], text=item["text"], clip=clip, corner=corner, driver=driver))
+        moments.append(Moment(id=item["id"], lap=item["lap"], title=item["title"], text=item["text"], clip=clip, corner=corner, driver=driver, speed=float(speed) if speed is not None else None, endLap=end_lap, endCorner=end_corner))
     return tuple(moments)
 
 class Driver(TypedDict):
@@ -204,7 +221,6 @@ class MomentClipOutput(TypedDict):
     start: float
     end: float
 
-
 class MomentOutput(TypedDict):
     id: int
     lap: int
@@ -215,6 +231,8 @@ class MomentOutput(TypedDict):
     positionAfter: int
     clip: NotRequired[MomentClipOutput]
     corner: NotRequired[int]
+    speed: NotRequired[float]
+    endTime: NotRequired[float]
 
 
 MomentOutputList = list[MomentOutput]
@@ -240,6 +258,7 @@ class Timeline(TypedDict):
     step: float
     start: float
     drivers: dict[str, list[float]]
+    positions: dict[str, list[list[float]]]
 
 
 class LapRow(TypedDict):
@@ -256,4 +275,3 @@ class LapRow(TypedDict):
     trackStatus: str
 
 LapData: TypeAlias = dict[str, list[LapRow]]
-

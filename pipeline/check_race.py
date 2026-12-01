@@ -132,6 +132,17 @@ def timeline_checks(race: dict[str, Any], laps: dict[str, list[dict[str, Any]]],
     checks.check("timeline.json: lap ends match laps.json", lap_end_failure is None, str(lap_end_failure) if lap_end_failure else "")
     checks.check("timeline.json: no step exceeds 0.03 laps", large_step is None, str(large_step) if large_step else "")
 
+    positions = timeline.get("positions", {})
+    checks.check("timeline.json: positions cover every driver", set(positions) == set(drivers), "position driver codes differ")
+    unordered = next((code for code, changes in positions.items() if any(b[0] < a[0] for a, b in zip(changes, changes[1:]))), None)
+    checks.check("timeline.json: official positions are in time order", unordered is None, str(unordered) if unordered else "")
+    wrong_ends = [
+        d["code"]
+        for d in race.get("drivers", [])
+        if d.get("finish") is not None and positions.get(d["code"]) and positions[d["code"]][-1][1] != d["finish"]
+    ]
+    checks.check("timeline.json: final official position matches finish", not wrong_ends, ", ".join(wrong_ends))
+
 
 def track_checks(track: dict[str, Any], checks: Checks) -> None:
     points = track.get("points", [])
