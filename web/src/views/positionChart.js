@@ -1,7 +1,7 @@
 import * as d3 from 'd3'
 import { lapAtTime, positionAtLap, positionPoints } from '../data/laps.js'
 
-export function createPositionChart(container, data, clock, selection, momentState, selectMoment) {
+export function createPositionChart(container, data, clock, selection, navigator) {
   const focus = data.race.focusDriver
   const width = 800
   const height = 420
@@ -24,7 +24,51 @@ export function createPositionChart(container, data, clock, selection, momentSta
   const laps = data.laps[focus]
 
   const focusPoints = positionPoints(driver, laps)
-  const sameLapOffset = 7
+  const markerSpacing = 14
+
+  const momentData = data.moments.map((moment, index) => {
+    const lap = lapAtTime(moment.time, laps)
+    const endLap = moment.endTime === undefined
+      ? null
+      : lapAtTime(moment.endTime, laps)
+    const markerLap = endLap ?? lap
+
+    return {
+      moment,
+      index,
+      lap,
+      endLap,
+      markerLap,
+      position: positionAtLap(markerLap, focusPoints),
+    }
+  })
+
+  function markerOffsets(items) {
+    const clusters = []
+    for (const item of items) {
+      const cluster = clusters.find(group => group.some(other => (
+        Math.hypot(other.px - item.px, other.py - item.py) < markerSpacing
+      )))
+      if (cluster) cluster.push(item)
+      else clusters.push([item])
+    }
+
+    const offsets = new Map()
+    for (const cluster of clusters) {
+      cluster.forEach((item, index) => {
+        offsets.set(item.moment.id, (index - (cluster.length - 1) / 2) * markerSpacing)
+      })
+    }
+    return offsets
+  }
+
+  function spanPoints({ lap, endLap }) {
+    return [
+      { lap, position: positionAtLap(lap, focusPoints) },
+      ...focusPoints.filter(point => point.lap > lap && point.lap < endLap),
+      { lap: endLap, position: positionAtLap(endLap, focusPoints) },
+    ]
+  }
 
   function getDriver(code) {
     return data.race.drivers.find(driver => driver.code === code)
@@ -115,25 +159,31 @@ export function createPositionChart(container, data, clock, selection, momentSta
   const momentLayer = plot.append('g')
     .attr('class', 'moment-markers')
 
+  const offsets = markerOffsets(momentData.map(item => ({
+    ...item,
+    px: x(item.markerLap),
+    py: y(item.position),
+  })))
+
   const momentMarkers = momentLayer
     .selectAll('.moment-marker')
-    .data(data.moments, moment => moment.id)
+    .data(momentData, item => item.moment.id)
     .join('circle')
     .attr('class', 'moment-marker')
     .attr('tabindex', 0)
     .attr('role', 'button')
-    .attr('aria-label', moment => `Moment: ${moment.title}`)
-    .attr('cx', (moment, index) => x(moment.lap) + (moment.lap === 0 ? (index % 2 === 0 ? -sameLapOffset : sameLapOffset) : 0))
-    .attr('cy', moment => y(positionAtLap(moment.lap, focusPoints)))
+    .attr('aria-label', item => `Moment: ${item.moment.title}`)
+    .attr('cx', item => x(item.markerLap) + offsets.get(item.moment.id))
+    .attr('cy', item => y(item.position))
     .attr('r', 6)
-    .on('click', (_event, moment) => {
-      selectMoment(data.moments.indexOf(moment))
+    .on('click', (_event, item) => {
+      navigator.goTo(item.index)
     })
-    .on('keydown', (event, moment) => {
+    .on('keydown', (event, item) => {
       if (event.key !== 'Enter' && event.key !== ' ') return
 
       event.preventDefault()
-      selectMoment(data.moments.indexOf(moment))
+      navigator.goTo(item.index)
     })
 
   const color = driver.teamColor
@@ -141,6 +191,13 @@ export function createPositionChart(container, data, clock, selection, momentSta
   const line = d3.line()
     .x(point => x(point.lap))
     .y(point => y(point.position))
+
+  const momentSpans = momentLayer
+    .selectAll('.moment-span')
+    .data(momentData.filter(item => item.endLap !== null), item => item.moment.id)
+    .join(enter => enter.insert('path', '.moment-marker'))
+    .attr('class', 'moment-span')
+    .attr('d', item => line(spanPoints(item)))
 
   const clipId = 'position-chart-reveal'
 
@@ -241,10 +298,12 @@ export function createPositionChart(container, data, clock, selection, momentSta
       .attr('cy', y(position))
   })
 
-  const unsubscribeMoments = momentState.subscribe(({ index }) => {
+  const unsubscribeMoments = navigator.subscribe(({ index }) => {
     momentMarkers
-      .classed('moment-marker-selected', (_moment, i) => i === index)
-      .attr('r', (_moment, i) => i === index ? 9 : 6)
+      .classed('moment-marker-selected', item => item.index === index)
+      .attr('r', item => item.index === index ? 9 : 6)
+    momentSpans
+      .classed('moment-span-selected', item => item.index === index)
   })
 
   momentLayer.raise()

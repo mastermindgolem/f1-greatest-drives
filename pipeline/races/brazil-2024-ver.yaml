@@ -14,7 +14,7 @@ moments:
   - id: 0
     lap: 0
     title: "Overtake before the start"
-    text: "P17 -> P16: Albon retires as the mechanics cannot fix the car before the race start."
+    text: "Albon retires as the mechanics cannot fix the car before the race start."
     clip:
       video: main
       start: 88
@@ -23,7 +23,7 @@ moments:
   - id: 1
     lap: 0
     title: "Stroll biffing the formation lap"
-    text: "P16 -> P15: Stroll spins out on the formation lap."
+    text: "Stroll spins out on the formation lap."
     clip:
       video: main
       start: 99
@@ -32,8 +32,9 @@ moments:
   - id: 2
     lap: 1
     title: "First lap charge"
-    corner: 15
-    text: "P15 -> P11: Verstappen cuts through the field on the first lap, overtaking [a], [b], [c], and [d]."
+    endLap: 1
+    speed: 3
+    text: "Verstappen cuts through the field on the first lap, overtaking [a], [b], [c], and [d]."
     clip:
       video: main
       start: 117
@@ -41,7 +42,7 @@ moments:
   - id: 3
     lap: 2
     title: "Passing Hamilton"
-    text: "P11 -> P10: Verstappen overtakes on the inside of Turn 1."
+    text: "Verstappen overtakes on the inside of Turn 1."
     clip:
       video: main
       start: 157

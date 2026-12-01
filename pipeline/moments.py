@@ -82,6 +82,9 @@ def build_moments(
             corner_at = _corner_at(track, moment.corner)
         else:
             corner_at = None
+
+        if moment.endCorner is not None and moment.endLap == 0:
+            raise ValueError(f"moment {moment.id} has an endCorner on lap 0")
         
         moment_driver = moment.driver or config.focusDriver
 
@@ -98,6 +101,8 @@ def build_moments(
             output["clip"] = {"videoId": moment.clip.videoId, "start": moment.clip.start, "end": moment.clip.end}
         if moment.corner is not None:
             output["corner"] = moment.corner
+        if moment.speed is not None:
+            output["speed"] = moment.speed
 
         if moment.lap == 0:
             driver = session.get_driver(moment_driver)
@@ -124,5 +129,17 @@ def build_moments(
             before = previous["position"] if previous is not None else _grid_position_before_start(session, config.focusDriver)
             output["positionBefore"] = _required_int(before, f"moment {moment.id} position before")
             output["positionAfter"] = _required_int(lap_row["position"], f"moment {moment.id} position after")
+
+        if moment.endLap is not None:
+            if moment.endLap > total_laps:
+                raise ValueError(f"moment {moment.id} has endLap {moment.endLap}; expected 0..{total_laps}")
+            end_row = focus_laps.get(moment.endLap)
+            if end_row is None:
+                raise ValueError(f"moment {moment.id} refers to endLap {moment.endLap}, but {config.focusDriver} has no such lap")
+            end_corner_at = _corner_at(track, moment.endCorner) if moment.endCorner is not None else 1.0
+            end_time = round(_time_at_lap_distance(timeline, config.focusDriver, end_row, moment.endLap, end_corner_at), 3)
+            if end_time <= output["time"]:
+                raise ValueError(f"moment {moment.id} has endTime {end_time} that is not after time {output['time']}")
+            output["endTime"] = end_time
         outputs.append(output)
     return outputs
