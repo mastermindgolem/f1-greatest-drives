@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
-import { gapsAtTime } from '../data/gaps.js'
-import { distanceAt } from '../data/positions.js'
+import { gapsAtTime, leaderGapText } from '../data/gaps.js'
+import { officialPositionAt } from '../data/positions.js'
 import {
   raceStatusAtTime,
   raceStatusLabel,
@@ -211,29 +211,14 @@ export function createGapPanel(container, data, clock, selection) {
       .filter(driver => driver.laps > 0)
       .map(driver => ({
         code: driver.code,
-        distance: distanceAt(data.timeline, driver.code, t),
+        position: officialPositionAt(data.timeline, driver.code, t) ?? Infinity,
       }))
-      .sort((a, b) => b.distance - a.distance)
+      .sort((a, b) => a.position - b.position)
 
-    const focusPosition = runningOrder.findIndex(
-      driver => driver.code === focus,
-    ) + 1
-
-    const leader = gaps
-      ?.filter(gap => gap.gap < 0)
-      .sort((a, b) => a.gap - b.gap)[0]
-    const panelBehind = gaps
-      ?.filter(gap => gap.gap > 0)
-      .sort((a, b) => a.gap - b.gap)[0]
+    const focusPosition = officialPositionAt(data.timeline, focus, t)
 
     position.text(focusPosition ? `P${focusPosition}` : '')
-    leaderGap.text(
-      leader
-        ? `+${Math.abs(leader.gap).toFixed(1)}s to the lead`
-        : panelBehind
-          ? `leading by ${panelBehind.gap.toFixed(1)}s`
-          : ''
-    )
+    leaderGap.text(leaderGapText(data, t, gaps) ?? '')
 
     const laneByCode = new Map(
       runningOrder.map((driver, rank) => [driver.code, rank % 4]),

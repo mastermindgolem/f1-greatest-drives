@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
 import { gapPoints, lapAtTime } from '../data/laps.js'
-import { gapsAtTime } from '../data/gaps.js'
+import { gapsAtTime, leaderGapText } from '../data/gaps.js'
 import {
   raceStatusAtTime,
   raceStatusLabel,
@@ -239,31 +239,15 @@ export function createGapChart(container, data, clock) {
         .attr('cy', y(currentPoint.gap))
     }
 
-    readout.text(formatLiveGap(gaps))
+    readout.text(leaderGapText(data, t, gaps) ?? '—')
     note.text(raceStatusNote(status))
     statusPill
       .attr('class', `gap-status-pill status-${status}`)
       .text(raceStatusLabel(status))
-    svg.classed('gap-chart-suspended', status !== 'racing')
+    svg.classed('gap-chart-suspended', status !== 'racing' && status !== 'start')
   })
 
   return unsubscribe
-}
-
-function formatLiveGap(gaps) {
-  if (!gaps) return '—'
-
-  const leader = gaps
-    .filter(gap => gap.gap < 0)
-    .sort((a, b) => a.gap - b.gap)[0]
-
-  if (leader) return `+${Math.abs(leader.gap).toFixed(1)}s to the lead`
-
-  const closest = gaps
-    .filter(gap => gap.gap > 0)
-    .sort((a, b) => a.gap - b.gap)[0]
-
-  return closest ? `leading by ${closest.gap.toFixed(1)}s` : 'leading'
 }
 
 function interpolateGap(lap, points) {
