@@ -2,10 +2,7 @@ import warnings
 
 import pandas as pd
 from fastf1.core import Session
-
-with warnings.catch_warnings():
-    warnings.simplefilter("ignore")
-    from fastf1 import api
+from fastf1 import api
 
 
 def build_official_positions(session: Session, race_start: float, end: float) -> dict[str, list[list[float]]]:
