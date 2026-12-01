@@ -1,9 +1,13 @@
-export function createClockReadout(container, clock) {
+export function createClockReadout(container, clock, onUserInput = () => {}) {
   const display = document.createElement('time')
   const button = document.createElement('button')
 
   button.type = 'button'
-  button.addEventListener('click', clock.toggle)
+  const onClick = () => {
+    onUserInput()
+    clock.toggle()
+  }
+  button.addEventListener('click', onClick)
   container.append(display, button)
 
   function formatTime(seconds) {
@@ -22,6 +26,6 @@ export function createClockReadout(container, clock) {
 
   return () => {
     unsubscribe()
-    button.removeEventListener('click', clock.toggle)
+    button.removeEventListener('click', onClick)
   }
 }

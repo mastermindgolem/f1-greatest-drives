@@ -110,6 +110,20 @@ body {
   width: min(40rem, 70vw);
 }
 
+.navigator-bar {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0 20px;
+}
+
+.navigator-current {
+  color: var(--muted);
+  min-width: 8rem;
+  text-align: center;
+}
+
 /* ---------- Position chart ---------- */
 .position-chart {
   margin-top: 2rem;
@@ -542,6 +556,20 @@ body {
   stroke-width: 3px;
 }
 
+.moment-span {
+  fill: none;
+  opacity: 0.25;
+  pointer-events: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 12px;
+}
+
+.moment-span-selected {
+  opacity: 0.55;
+}
+
 .moment-map-marker {
   cursor: pointer;
 }
@@ -586,4 +614,9 @@ body {
   margin: 0;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.moment-card-phase {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
 }

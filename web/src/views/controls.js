@@ -1,4 +1,4 @@
-const SPEEDS = [1, 10, 30, 60]
+const SPEEDS = [1, 2, 5, 10, 30, 60]
 const DEFAULT_JUMP_SECONDS = 90
 
 function isTextField(target) {
@@ -6,7 +6,7 @@ function isTextField(target) {
     || (target instanceof HTMLInputElement && target.type !== 'range')
 }
 
-export function createControls(container, clock, { start, end, jumpSeconds = DEFAULT_JUMP_SECONDS }) {
+export function createControls(container, clock, { start, end, jumpSeconds = DEFAULT_JUMP_SECONDS, onUserInput = () => {} }) {
   const speedLabel = document.createElement('label')
   speedLabel.textContent = 'Speed '
 
@@ -35,10 +35,16 @@ export function createControls(container, clock, { start, end, jumpSeconds = DEF
   container.append(speedLabel, scrubberLabel)
 
   let dragging = false
-  const onSpeedChange = () => clock.setSpeed(Number(speed.value))
+  const onSpeedChange = () => {
+    onUserInput()
+    clock.setSpeed(Number(speed.value))
+  }
   const onPointerDown = () => { dragging = true }
   const onPointerUp = () => { dragging = false }
-  const onScrub = () => clock.seek(Number(scrubber.value))
+  const onScrub = () => {
+    onUserInput()
+    clock.seek(Number(scrubber.value))
+  }
   speed.addEventListener('change', onSpeedChange)
   scrubber.addEventListener('pointerdown', onPointerDown)
   window.addEventListener('pointerup', onPointerUp)
@@ -58,11 +64,13 @@ export function createControls(container, clock, { start, end, jumpSeconds = DEF
         || event.target instanceof HTMLSelectElement
         || isTextField(event.target)) return
       event.preventDefault()
+      onUserInput()
       clock.toggle()
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       if (event.target instanceof HTMLSelectElement || isTextField(event.target)) return
       event.preventDefault()
       const dir = event.key === 'ArrowLeft' ? -1 : 1
+      onUserInput()
       clock.seek(clock.getState().t + dir * jumpSeconds)
     }
   }

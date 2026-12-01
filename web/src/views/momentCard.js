@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
 
-export function createMomentCard(container, data, momentState) {
+export function createMomentCard(container, data, navigator) {
   const article = d3.select(container)
     .append('article')
     .attr('class', 'moment-card')
@@ -18,7 +18,10 @@ export function createMomentCard(container, data, momentState) {
   const position = article.append('p')
     .attr('class', 'moment-card-position')
 
-  const unsubscribe = momentState.subscribe(({ index }) => {
+  const phase = article.append('p')
+    .attr('class', 'moment-card-phase')
+
+  const unsubscribe = navigator.subscribe(({ index, phase: momentPhase }) => {
     if (index === null) {
       article.style('display', 'none')
       return
@@ -31,6 +34,12 @@ export function createMomentCard(container, data, momentState) {
     title.text(moment.title)
     text.text(moment.text)
     position.text(`P${moment.positionBefore} → P${moment.positionAfter}`)
+    phase.text({
+      travelling: 'Moving',
+      arrived: 'Paused',
+      playing: 'Playing',
+      done: 'Finished',
+    }[momentPhase] ?? '')
   })
 
   return unsubscribe
