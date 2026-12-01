@@ -15,6 +15,7 @@ import { createMomentMarkers } from './views/momentMarkers.js'
 import { createMomentCard } from './views/momentCard.js'
 import { createNavigator } from './navigator.js'
 import { createNavigatorBar } from './views/navigatorBar.js'
+import { createClipStage } from './views/clipStage.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
@@ -68,6 +69,9 @@ if (data) {
     data.moments,
     navigator
   )
+
+  const clipStage = app.append('section').attr('class', 'clip-section')
+  createClipStage(clipStage.append('div').node(), data, navigator)
 
   const chipsSection = app.append('section').attr('class', 'driver-chips')
   chipsSection.append('p')

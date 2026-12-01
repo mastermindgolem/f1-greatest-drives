@@ -73,6 +73,9 @@ def build_moments(
 
     outputs: MomentOutputList = []
     handled_non_starters: list[str] = []
+
+    videos = {video.id: video for video in config.videos}
+    
     for moment in config.moments:
         if moment.lap < 0 or moment.lap > total_laps:
             raise ValueError(f"moment {moment.id} has lap {moment.lap}; expected 0..{total_laps}")
@@ -98,7 +101,14 @@ def build_moments(
             "positionAfter": 0,
         }
         if moment.clip is not None:
-            output["clip"] = {"videoId": moment.clip.videoId, "start": moment.clip.start, "end": moment.clip.end}
+            video = videos[moment.clip.videoId]
+            output["clip"] = {
+                "videoId": moment.clip.videoId, 
+                "start": moment.clip.start, 
+                "end": moment.clip.end,
+                "title": video.title,
+                "channel": video.channel
+                }
         if moment.corner is not None:
             output["corner"] = moment.corner
         if moment.speed is not None:

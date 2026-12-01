@@ -4,8 +4,10 @@ from models import RaceConfig
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = PROJECT_ROOT / ".cache" / "fastf1"
+VIDEO_DIR = PROJECT_ROOT / ".cache" / "videos"
 INPUT_DIR = PROJECT_ROOT / "pipeline" / "races"
 OUTPUT_DIR = PROJECT_ROOT / "web" / "public" / "data" / "races"
+CLIPS_DIR = PROJECT_ROOT / "web" / "public" / "clips"
 
 def load_race_config(race_id: str) -> RaceConfig:
     path = INPUT_DIR / f"{race_id}.yaml"

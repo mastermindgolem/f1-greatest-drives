@@ -620,3 +620,49 @@ body {
   margin: 0.5rem 0 0;
   color: var(--muted);
 }
+
+/* ---------- Clip player ---------- */
+.clip-stage {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 480px;
+  padding: 1rem;
+}
+
+.clip-frame {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.clip-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.clip-link,
+.clip-replay {
+  display: none;
+}
+
+.clip-stage[data-state='idle'] .clip-frame,
+.clip-stage[data-state='link'] .clip-frame {
+  display: none;
+}
+
+.clip-stage[data-state='idle'] .clip-link,
+.clip-stage[data-state='link'] .clip-link,
+.clip-stage[data-state='ended'] .clip-replay {
+  display: inline;
+}
+
+.clip-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.clip-credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

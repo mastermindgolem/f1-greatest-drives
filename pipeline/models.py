@@ -220,6 +220,8 @@ class MomentClipOutput(TypedDict):
     videoId: str
     start: float
     end: float
+    title: str
+    channel: str
 
 class MomentOutput(TypedDict):
     id: int
