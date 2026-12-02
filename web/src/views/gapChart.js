@@ -1,6 +1,10 @@
 import * as d3 from 'd3'
 import { gapPoints, lapAtTime } from '../data/laps.js'
-import { gapsAtTime, leaderGapText } from '../data/gaps.js'
+import {
+  gapUnitAtTime,
+  gapsAtTime,
+  leaderGapText,
+} from '../data/gaps.js'
 import {
   raceStatusAtTime,
   raceStatusLabel,
@@ -239,7 +243,9 @@ export function createGapChart(container, data, clock) {
         .attr('cy', y(currentPoint.gap))
     }
 
-    readout.text(leaderGapText(data, t, gaps) ?? '—')
+    readout.text(
+      leaderGapText(data, t, gaps, gapUnitAtTime(data, t)) ?? '—',
+    )
     note.text(raceStatusNote(status))
     statusPill
       .attr('class', `gap-status-pill status-${status}`)
