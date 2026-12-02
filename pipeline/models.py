@@ -19,7 +19,7 @@ class RaceConfig:
     focusDriver: str
     videos: tuple["Video", ...] = ()
     moments: tuple["Moment", ...] = ()
-    
+
     def __post_init__(self):
         if not isinstance(self.year, int):
             raise ValueError(f"year must be an integer, got {self.year!r}")

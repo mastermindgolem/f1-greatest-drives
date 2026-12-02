@@ -124,7 +124,6 @@ export function createClipStage(container, data, navigator) {
     } else if (phase === 'playing') {
       if (playingIndex !== index) startClip(index, clip)
     } else if (phase === 'done') {
-      stopClip()
       setState('ended')
     }
   })

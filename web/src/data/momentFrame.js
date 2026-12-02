@@ -20,7 +20,7 @@ export function momentDistanceRange(data, moment) {
 export function momentFrameBox(trackMap, data, moment) {
   const [from, to] = momentDistanceRange(data, moment)
   const totalLength = trackMap.trackPath.getTotalLength()
-  
+
   if (to - from >= 0.95) return trackMap.fullView
 
   const points = d3.range(SAMPLE_COUNT + 1).map(i => {
@@ -35,7 +35,7 @@ export function momentFrameBox(trackMap, data, moment) {
 
   const rawWidth = Math.max(x1 - x0, MIN_SIZE)
   const rawHeight = Math.max(y1 - y0, MIN_SIZE)
-  
+
   const width = rawWidth * (1 + 2 * PADDING_RATIO)
   const height = rawHeight * (1 + 2 * PADDING_RATIO)
 

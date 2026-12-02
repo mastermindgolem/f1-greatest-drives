@@ -20,9 +20,7 @@ export function step(state, event, { momentCount }) {
   if (event.type === 'goTo') {
     if (!validIndex(event.index, momentCount)) return state
     if (state.phase === 'free') return travelling(event.index, event.resume)
-    if (state.phase !== 'free') {
-      return travelling(event.index, state.resume)
-    }
+    return travelling(event.index, state.resume)
   }
 
   if (event.type === 'next' || event.type === 'prev') {

@@ -42,7 +42,7 @@ def _time_at_lap_distance(
     unique_values, unique_indices = np.unique(lap_values, return_index=True)
     if target < unique_values[0] or target > unique_values[-1]:
         raise ValueError(f"lap {lap} does not contain the requested corner distance")
-    
+
     return float(np.interp(target, unique_values, lap_times[unique_indices]))
 
 
@@ -75,7 +75,7 @@ def build_moments(
     handled_non_starters: list[str] = []
 
     videos = {video.id: video for video in config.videos}
-    
+
     for moment in config.moments:
         if moment.lap < 0 or moment.lap > total_laps:
             raise ValueError(f"moment {moment.id} has lap {moment.lap}; expected 0..{total_laps}")
@@ -88,7 +88,7 @@ def build_moments(
 
         if moment.endCorner is not None and moment.endLap == 0:
             raise ValueError(f"moment {moment.id} has an endCorner on lap 0")
-        
+
         moment_driver = moment.driver or config.focusDriver
 
         output: MomentOutput = {
@@ -103,8 +103,8 @@ def build_moments(
         if moment.clip is not None:
             video = videos[moment.clip.videoId]
             output["clip"] = {
-                "videoId": moment.clip.videoId, 
-                "start": moment.clip.start, 
+                "videoId": moment.clip.videoId,
+                "start": moment.clip.start,
                 "end": moment.clip.end,
                 "title": video.title,
                 "channel": video.channel

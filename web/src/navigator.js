@@ -128,7 +128,7 @@ export function createNavigator(clock, moments) {
   }
 }
 
-export function momentLength(moment,) {
+export function momentLength(moment) {
   if (moment.endTime !== undefined) return moment.endTime - moment.time
   if (!moment.clip) return DEFAULT_LENGTH
   return (moment.clip.end - moment.clip.start) * (moment.speed ?? MOMENT_SPEED)

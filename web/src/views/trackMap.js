@@ -73,12 +73,12 @@ export function createTrackMap(container, data) {
     .join('text')
     .attr('transform', (corner) => `translate(${labelPosition(points, corner)})`)
     .text((corner) => `${corner.number}${corner.letter}`)
-  
+
   let view = fullView
 
   function pixelsPerUnit(box) {
     const bounds = svg.node().getBoundingClientRect()
-    
+
     return Math.min(bounds.width / box[2], bounds.height / box[3])
   }
 
@@ -104,8 +104,8 @@ export function createTrackMap(container, data) {
 
   applyView(fullView)
 
-  return { 
-    svg: svg.node(), 
+  return {
+    svg: svg.node(),
     trackPath: trackPath.node(),
     fullView,
     zoomTo,
