@@ -16,6 +16,7 @@ import { createMomentCard } from './views/momentCard.js'
 import { createNavigator } from './navigator.js'
 import { createNavigatorBar } from './views/navigatorBar.js'
 import { createClipStage } from './views/clipStage.js'
+import { createMapFraming } from './views/mapFraming.js'
 
 const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
@@ -50,6 +51,8 @@ if (data) {
   createCars(trackMap.trackPath, data, clock, selection)
 
   createMomentMarkers(trackMap.trackPath, data, navigator)
+
+  createMapFraming(trackMap, data, navigator)
 
   createClockReadout(
     app.append('div').attr('class', 'clock-readout').node(),

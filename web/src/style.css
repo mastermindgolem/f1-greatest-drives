@@ -78,7 +78,7 @@ body {
 
 .corner-labels text {
   fill: var(--muted);
-  font-size: 18px;
+  font-size: calc(18px / var(--map-scale, 1));
   font-weight: 600;
   text-anchor: middle;
   dominant-baseline: central;
@@ -187,11 +187,13 @@ body {
 
 .car {
   stroke: var(--bg);
-  stroke-width: 1.5px;
+  r: calc(5px / var(--map-scale, 1));
+  stroke-width: calc(1.5px / var(--map-scale, 1));
 }
 
 .car-focus {
-  stroke-width: 2.5px;
+  r: calc(7px / var(--map-scale, 1));
+  stroke-width: calc(2.5px / var(--map-scale, 1));
 }
 
 .car-retired {
@@ -245,7 +247,7 @@ body {
 
 .car-hovered {
   stroke: var(--text);
-  stroke-width: 3px;
+  stroke-width: calc(3px / var(--map-scale, 1));
 }
 
 .gap-chart {
@@ -578,6 +580,7 @@ body {
   fill: var(--bg);
   stroke: var(--text);
   stroke-width: 2px;
+  transform: scale(calc(1 / var(--map-scale, 1)));
 }
 
 .moment-map-marker-selected .moment-map-diamond {

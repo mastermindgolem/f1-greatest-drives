@@ -3,6 +3,7 @@ import * as d3 from 'd3'
 const PADDING = 50
 const LABEL_OFFSET = 26
 const START_TICK = 14
+const ZOOM_MS = 800
 
 function nearestIndex(points, x, y) {
   return d3.minIndex(points, ([px, py]) => (px - x) ** 2 + (py - y) ** 2)
@@ -44,11 +45,17 @@ export function createTrackMap(container, data) {
   ]
   const outline = d3.line().curve(d3.curveCatmullRomClosed)(pathPoints)
 
+  const fullView = [
+    -PADDING,
+    -PADDING,
+    width + 2 * PADDING,
+    height + 2 * PADDING
+  ]
+
   const svg = d3
     .select(container)
     .append('svg')
     .attr('class', 'track-map')
-    .attr('viewBox', [-PADDING, -PADDING, width + 2 * PADDING, height + 2 * PADDING])
 
   svg.append('path').attr('class', 'track-edge').attr('d', outline)
   const trackPath = svg.append('path').attr('class', 'track-surface').attr('d', outline)
@@ -66,6 +73,42 @@ export function createTrackMap(container, data) {
     .join('text')
     .attr('transform', (corner) => `translate(${labelPosition(points, corner)})`)
     .text((corner) => `${corner.number}${corner.letter}`)
+  
+  let view = fullView
 
-  return { svg: svg.node(), trackPath: trackPath.node() }
+  function pixelsPerUnit(box) {
+    const bounds = svg.node().getBoundingClientRect()
+    
+    return Math.min(bounds.width / box[2], bounds.height / box[3])
+  }
+
+  function applyView(box) {
+    view = box
+
+    svg
+      .attr('viewBox', box)
+      .style('--map-scale', pixelsPerUnit(box) / pixelsPerUnit(fullView) || 1)
+  }
+
+  function zoomTo(box) {
+    const from = view
+
+    svg.interrupt('zoom')
+      .transition('zoom')
+      .duration(ZOOM_MS)
+      .ease(d3.easeCubicInOut)
+      .tween('viewBox', () => {
+        return t => applyView(d3.interpolateArray(from, box)(t))
+      })
+  }
+
+  applyView(fullView)
+
+  return { 
+    svg: svg.node(), 
+    trackPath: trackPath.node(),
+    fullView,
+    zoomTo,
+    reset: () => zoomTo(fullView)
+  }
 }
