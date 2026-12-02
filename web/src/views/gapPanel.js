@@ -11,20 +11,27 @@ import {
   raceStatusNote,
 } from '../data/raceStatus.js'
 
-export function createGapPanel(container, data, clock, selection) {
+export function createGapPanel(container, data, clock, selection, navigator) {
   const width = 800
   const height = 170
+  const time = {
+    window: 15,
+    ticks: [-15, -10, -5, 0, 5, 10, 15],
+    value: gap => gap.gap,
+    format: value => `${value >= 0 ? '+' : ''}${value.toFixed(1)}s`,
+    tick: value => value === 0
+      ? '0'
+      : `${value > 0 ? '+' : ''}${value}s`,
+    label: 'Time gaps · ±15s',
+    drs: true,
+  }
   const units = {
-    time: {
-      window: 15,
-      ticks: [-15, -10, -5, 0, 5, 10, 15],
-      value: gap => gap.gap,
-      format: value => `${value >= 0 ? '+' : ''}${value.toFixed(1)}s`,
-      tick: value => value === 0
-        ? '0'
-        : `${value > 0 ? '+' : ''}${value}s`,
-      label: 'Time gaps · ±15s',
-      drs: true,
+    time,
+    closeTime: {
+      ...time,
+      window: 3,
+      ticks: [-3, -2, -1, 0, 1, 2, 3],
+      label: 'Time gaps · ±3s'
     },
     distance: {
       window: 100,
@@ -217,10 +224,15 @@ export function createGapPanel(container, data, clock, selection) {
       })
   }
 
+  function inMoment() {
+    return ['arrived', 'playing', 'done'].includes(navigator.getState().phase)
+  }
+
   const unsubscribeClock = clock.subscribe(({ t }) => {
     const status = raceStatusAtTime(data, t)
     const gaps = status === 'racing' ? gapsAtTime(data, t) : null
-    const unitName = gapUnitAtTime(data, t)
+    const baseUnitName = gapUnitAtTime(data, t)
+    const unitName = baseUnitName === 'time' && inMoment() ? 'closeTime' : baseUnitName
     const unit = units[unitName]
     const gapByCode = new Map(gaps?.map(gap => [gap.code, gap]) ?? [])
     currentGaps = gapByCode

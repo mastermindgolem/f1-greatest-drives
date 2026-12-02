@@ -99,5 +99,5 @@ if (data) {
   createMomentCard(momentCard.append('div').node(), data, navigator)
 
   const gapPanel = app.append('section').attr('class', 'gap-panel')
-  createGapPanel(gapPanel.append('div').node(), data, clock, selection)
+  createGapPanel(gapPanel.append('div').node(), data, clock, selection, navigator)
 }
