@@ -113,6 +113,8 @@ def build_moments(
             output["corner"] = moment.corner
         if moment.speed is not None:
             output["speed"] = moment.speed
+        if moment.hold:
+            output["hold"] = True
 
         if moment.lap == 0:
             driver = session.get_driver(moment_driver)

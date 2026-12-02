@@ -52,9 +52,14 @@ export function createClipStage(container, data, navigator) {
   function onEvent({ type }) {
     if (playingIndex === null) return
 
-    if (type === 'play') setState('playing')
-    else if (type === 'end') setState('ended')
-    else setState('link')
+    if (type === 'play') {
+      setState('playing')
+    } else if (type === 'end') {
+      setState('ended')
+      if (data.moments[playingIndex].hold) navigator.clipEnded()
+    } else {
+      setState('link')
+    }
   }
 
   function ensurePlayer() {

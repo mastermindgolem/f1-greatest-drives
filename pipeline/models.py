@@ -71,6 +71,7 @@ class Moment:
     speed: float | None = None
     endLap: int | None = None
     endCorner: int | None = None
+    hold: bool = False
 
 
 def _parse_videos(raw: object) -> tuple[Video, ...]:
@@ -140,6 +141,11 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
         corner = item.get("corner")
         if corner is not None and (not isinstance(corner, int) or isinstance(corner, bool)):
             raise ValueError(f"moments[{index}].corner must be an integer")
+        hold = item.get("hold")
+        if hold is not None and (not isinstance(hold, bool)):
+            raise ValueError(f"moments[{index}].hold must be a boolean")
+        if hold is None:
+            hold = False
 
         clip = None
         if "clip" in item:
@@ -172,7 +178,7 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
             if start >= end:
                 raise ValueError(f"moments[{index}].clip.start must be less than end")
             clip = MomentClip(videoId=video_id, start=float(start), end=float(end))
-        moments.append(Moment(id=item["id"], lap=item["lap"], title=item["title"], text=item["text"], clip=clip, corner=corner, driver=driver, speed=float(speed) if speed is not None else None, endLap=end_lap, endCorner=end_corner))
+        moments.append(Moment(id=item["id"], lap=item["lap"], title=item["title"], text=item["text"], clip=clip, corner=corner, driver=driver, speed=float(speed) if speed is not None else None, endLap=end_lap, endCorner=end_corner, hold=hold))
     return tuple(moments)
 
 class Driver(TypedDict):
@@ -235,6 +241,7 @@ class MomentOutput(TypedDict):
     corner: NotRequired[int]
     speed: NotRequired[float]
     endTime: NotRequired[float]
+    hold: NotRequired[bool]
 
 
 MomentOutputList = list[MomentOutput]
@@ -261,6 +268,7 @@ class Timeline(TypedDict):
     start: float
     drivers: dict[str, list[float]]
     positions: dict[str, list[list[float]]]
+    gridOffsets: dict[str, float]
 
 
 class LapRow(TypedDict):

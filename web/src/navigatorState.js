@@ -69,6 +69,14 @@ export function step(state, event, { momentCount }) {
     }
   }
 
+  if (event.type === 'clipEnded' && state.phase === 'playing') {
+    return {
+      phase: 'done',
+      index: state.index,
+      resume: state.resume
+    }
+  }
+
   if (event.type === 'exit' || event.type === 'userInput') {
     if (state.phase === 'free') return state
     return createFreeState()

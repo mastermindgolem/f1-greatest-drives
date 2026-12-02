@@ -7,10 +7,10 @@ from fastf1.core import Lap, Session
 from models import LapData, LapRow, Timeline
 from official import build_official_positions
 
+GRID_SLOT_METERS = 8
 
 def _race_seconds(session_time: pd.Series, race_start: float) -> np.ndarray:
     return np.asarray(session_time.dt.total_seconds(), dtype=float) - race_start
-
 
 def _lap_samples(
     lap: Lap,
@@ -102,11 +102,18 @@ def build_timeline(session: Session, race_start: float, laps: LapData, lap_lengt
     step = 1
     times = np.arange(timeline_end + 1, dtype=float)
     drivers: dict[str, list[float]] = {}
+    grid_offsets: dict[str, float] = {}
+
     for driver in session.drivers:
-        code = session.get_driver(driver).Abbreviation
+        driver_session = session.get_driver(driver)
+        code = driver_session.Abbreviation
         values = _driver_timeline(session, code, laps, race_start, lap_length, times)
         values[0] = 0
         values = np.maximum.accumulate(values)
         drivers[code] = [round(float(value), 3) for value in values]
+
+        grid = int(driver_session["GridPosition"])
+        grid_offsets[code] = round(grid * GRID_SLOT_METERS / lap_length, 5) if grid > 0 else 0.0
+
     positions = build_official_positions(session, race_start, timeline_end)
-    return {"step": step, "start": 0, "drivers": drivers, "positions": positions}
+    return {"step": step, "start": 0, "drivers": drivers, "positions": positions, "gridOffsets": grid_offsets}

@@ -72,19 +72,22 @@ export function createNavigator(clock, moments) {
       const moment = moments[next.index]
       if (previous.phase === 'done') clock.seek(startAt)
       clock.setSpeed(moment.speed ?? MOMENT_SPEED)
-      clock.play()
+      if (!moment.hold) clock.play()
       return false
     }
 
     if (next.phase === 'done') {
       clock.pause()
-      clock.seek(endAt)
+      if (!moments[next.index].hold) clock.seek(endAt)
       return false
     }
 
     if (next.phase === 'free' && event.type !== 'userInput' && previous.resume) {
+      const heldMoment = previous.phase === 'done'
+        && moments[previous.index]?.hold
       const restoreTime = previous.phase === 'travelling'
         || previous.phase === 'arrived'
+        || heldMoment
         ? previous.resume.t
         : clock.getState().t
 
@@ -120,6 +123,7 @@ export function createNavigator(clock, moments) {
       return () => listeners.delete(listener)
     },
     getState: () => ({ ...state }),
+    clipEnded: () => dispatch({ type: 'clipEnded' }),
     destroy: unsubscribeClock
   }
 }

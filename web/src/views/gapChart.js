@@ -244,7 +244,7 @@ export function createGapChart(container, data, clock) {
     statusPill
       .attr('class', `gap-status-pill status-${status}`)
       .text(raceStatusLabel(status))
-    svg.classed('gap-chart-suspended', status !== 'racing' && status !== 'start')
+    svg.classed('gap-chart-suspended', status !== 'racing')
   })
 
   return unsubscribe

@@ -7,7 +7,7 @@ const MIN_SIZE = 260
 const PADDING_RATIO = 0.25
 
 export function momentDistanceRange(data, moment) {
-  if (moment.lap === 0) return [0, 0.04]
+  if (moment.lap === 0) return [-0.06, 0.04]
 
   const focus = data.race.focusDriver
   const from = distanceAt(data.timeline, focus, moment.time)
@@ -25,7 +25,7 @@ export function momentFrameBox(trackMap, data, moment) {
 
   const points = d3.range(SAMPLE_COUNT + 1).map(i => {
     const frac = from + ((to - from) * i) / SAMPLE_COUNT
-    const wrapped = frac % 1
+    const wrapped = ((frac % 1) + 1) % 1
 
     return trackMap.trackPath.getPointAtLength(wrapped * totalLength)
   })

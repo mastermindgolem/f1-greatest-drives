@@ -13,6 +13,7 @@ videos:
 moments:
   - id: 0
     lap: 0
+    hold: true
     title: "Overtake before the start"
     text: "Albon retires as the mechanics cannot fix the car before the race start."
     clip:
@@ -22,6 +23,7 @@ moments:
     driver: "ALB"
   - id: 1
     lap: 0
+    hold: true
     title: "Stroll biffing the formation lap"
     text: "Stroll spins out on the formation lap."
     clip:

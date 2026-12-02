@@ -1,5 +1,4 @@
 import { distanceAt, officialPositionAt, timeReaching } from './positions.js'
-import { raceStatusAtTime } from './raceStatus.js'
 
 const SMOOTHING_OFFSETS = [-2, -1, 0, 1, 2]
 const SMOOTHING_WEIGHTS = [1, 2, 3, 2, 1]
@@ -18,6 +17,36 @@ function typicalLapSeconds(data) {
 
   lapSecondsCache.set(data, median)
   return median
+}
+
+function relativeMeters(data, code, time) {
+  const focus = data.race.focusDriver
+  const focusDistance = distanceAt(data.timeline, focus, time)
+  const driverDistance = distanceAt(data.timeline, code, time)
+
+  return (
+    (focusDistance - driverDistance)
+    * data.track.lapLength
+  )
+}
+
+function smoothed(measure, data, code, time) {
+  let sum = 0
+  let weight = 0
+
+  SMOOTHING_OFFSETS.forEach((offset, index) => {
+    sum += measure(data, code, time + offset) * SMOOTHING_WEIGHTS[index]
+    weight += SMOOTHING_WEIGHTS[index]
+  })
+
+  return sum / weight
+}
+
+export function gapUnitAtTime(data, time) {
+  const focus = data.race.focusDriver
+  const lapOneEnd = data.laps[focus][0].endTime
+
+  return time < lapOneEnd ? 'distance' : 'time'
 }
 
 function relativeGap(data, code, time) {
@@ -52,18 +81,17 @@ function smoothedGap(data, code, time) {
 export function gapsAtTime(data, time) {
   const focus = data.race.focusDriver
 
-  if (raceStatusAtTime(data, time) !== 'racing') return null
-
   return data.race.drivers
     .filter(driver => driver.laps > 0 && driver.code !== focus)
     .map(driver => ({
       code: driver.code,
       teamColor: driver.teamColor,
-      gap: smoothedGap(data, driver.code, time),
+      gap: smoothed(relativeGap, data, driver.code, time),
+      meters: smoothed(relativeMeters, data, driver.code, time),
     }))
 }
 
-export function leaderGapText(data, time, gaps) {
+export function leaderGapText(data, time, gaps, unit = 'time') {
   if (!gaps) return null
 
   const focus = data.race.focusDriver
@@ -77,8 +105,11 @@ export function leaderGapText(data, time, gaps) {
   const gap = gaps.find(entry => entry.code === rival?.code)
   if (!gap) return null
 
-  const seconds = Math.abs(gap.gap).toFixed(1)
+  const amount = unit === 'distance'
+    ? `${Math.round(Math.abs(gap.meters))} m`
+    : `${Math.abs(gap.gap).toFixed(1)}s`
+
   return focusPosition === 1
-    ? `leading by ${seconds}s`
-    : `+${seconds}s to the lead`
+    ? `leading by ${amount}`
+    : `+${amount} to the lead`
 }

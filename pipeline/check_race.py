@@ -143,6 +143,12 @@ def timeline_checks(race: dict[str, Any], laps: dict[str, list[dict[str, Any]]],
     ]
     checks.check("timeline.json: final official position matches finish", not wrong_ends, ", ".join(wrong_ends))
 
+    offsets = timeline.get("gridOffsets", {})
+
+    checks.check("timeline.json: grid offsets cover every driver", set(offsets) == set(drivers), "grid offset driver codes differ")
+
+    checks.check("timeline.json: grid offsets are small and non-negative", all(0 <= value <= 0.1 for value in offsets.values()), "a grid offset is out of range")
+
 
 def track_checks(track: dict[str, Any], checks: Checks) -> None:
     points = track.get("points", [])
