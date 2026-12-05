@@ -1,15 +1,26 @@
 import * as d3 from 'd3'
 import { lapAtTime, positionAtLap, positionPoints } from '../data/laps.js'
+import { momentGroups } from '../data/momentGroups.js'
+
+const SIMILAR_COLOR_DISTANCE = 90
+const CLASH_DASH = '6 4'
+const PREVIEW_DASH = '2 3'
+
+function colorDistance(a, b) {
+  const ca = d3.rgb(a)
+  const cb = d3.rgb(b)
+  return Math.hypot(ca.r - cb.r, ca.g - cb.g, ca.b - cb.b)
+}
 
 export function createPositionChart(container, data, clock, selection, navigator) {
   const focus = data.race.focusDriver
-  const width = 800
-  const height = 420
+  const width = Math.max(300, container.clientWidth)
+  const height = Math.max(150, container.clientHeight)
   const margin = {
-    top: 55,
+    top: 35,
     right: 45,
     bottom: 35,
-    left: 60,
+    left: 60
   }
 
   const svg = d3.select(container)
@@ -39,7 +50,7 @@ export function createPositionChart(container, data, clock, selection, navigator
       lap,
       endLap,
       markerLap,
-      position: positionAtLap(markerLap, focusPoints),
+      position: positionAtLap(markerLap, focusPoints)
     }
   })
 
@@ -66,7 +77,7 @@ export function createPositionChart(container, data, clock, selection, navigator
     return [
       { lap, position: positionAtLap(lap, focusPoints) },
       ...focusPoints.filter(point => point.lap > lap && point.lap < endLap),
-      { lap: endLap, position: positionAtLap(endLap, focusPoints) },
+      { lap: endLap, position: positionAtLap(endLap, focusPoints) }
     ]
   }
 
@@ -159,23 +170,28 @@ export function createPositionChart(container, data, clock, selection, navigator
   const momentLayer = plot.append('g')
     .attr('class', 'moment-markers')
 
-  const offsets = markerOffsets(momentData.map(item => ({
+  const markerItems = momentGroups(data.moments).map(indices => ({
+    ...momentData[indices[0]],
+    indices
+  }))
+
+  const offsets = markerOffsets(markerItems.map(item => ({
     ...item,
     px: x(item.markerLap),
-    py: y(item.position),
+    py: y(item.position)
   })))
 
   const momentMarkers = momentLayer
     .selectAll('.moment-marker')
-    .data(momentData, item => item.moment.id)
+    .data(markerItems, item => item.moment.id)
     .join('circle')
     .attr('class', 'moment-marker')
     .attr('tabindex', 0)
     .attr('role', 'button')
-    .attr('aria-label', item => `Moment: ${item.moment.title}`)
+    .attr('aria-label', item => `Moment: ${item.indices.map(index => data.moments[index].title).join(', ')}`)
     .attr('cx', item => x(item.markerLap) + offsets.get(item.moment.id))
     .attr('cy', item => y(item.position))
-    .attr('r', 6)
+    .attr('r', 4)
     .on('click', (_event, item) => {
       navigator.goTo(item.index)
     })
@@ -211,6 +227,9 @@ export function createPositionChart(container, data, clock, selection, navigator
     .attr('width', 0)
     .attr('height', height)
 
+  const ghostLayer = plot.append('g')
+    .attr('class', 'driver-lines-ghost')
+
   const revealed = plot.append('g')
     .attr('clip-path', `url(#${clipId})`)
 
@@ -220,12 +239,29 @@ export function createPositionChart(container, data, clock, selection, navigator
   const hitLayer = revealed.append('g')
     .attr('class', 'driver-line-hits')
 
+  function clashDashes(codes) {
+    const dashes = new Map()
+    codes.forEach((code, index) => {
+      const color = getDriver(code).teamColor
+      const clash = codes.slice(0, index).some(other => (
+        colorDistance(color, getDriver(other).teamColor) < SIMILAR_COLOR_DISTANCE
+      ))
+      dashes.set(code, clash ? CLASH_DASH : null)
+    })
+    return dashes
+  }
+
   function updateLines(selected, hovered) {
     const codes = orderedCodes(selected)
+    const preview = hovered !== null && !codes.includes(hovered) && data.laps[hovered]?.length
+      ? hovered
+      : null
+    const dashes = clashDashes([focus, ...codes.filter(code => code !== focus)])
+    const lineCodes = preview ? [preview, ...codes] : codes
 
     const visibleLines = lineLayer
       .selectAll('.driver-line')
-      .data(codes, code => code)
+      .data(lineCodes, code => code)
       .join(
         enter => enter.append('path').attr('class', 'driver-line'),
         update => update,
@@ -234,11 +270,22 @@ export function createPositionChart(container, data, clock, selection, navigator
     visibleLines
       .attr('d', code => line(getPoints(code)))
       .attr('stroke', code => getDriver(code).teamColor)
+      .attr('stroke-dasharray', code => code === preview ? PREVIEW_DASH : dashes.get(code))
       .attr('stroke-width', code => {
         if (code === focus) return code === hovered ? 5 : 3
         return code === hovered ? 3 : 1.5
       })
       .attr('opacity', code => (hovered !== null && code !== hovered) ? 0.2 : 1)
+
+    ghostLayer
+      .selectAll('.driver-line-ghost')
+      .data(lineCodes, code => code)
+      .join('path')
+      .attr('class', 'driver-line-ghost')
+      .attr('d', code => line(getPoints(code)))
+      .attr('stroke', code => getDriver(code).teamColor)
+      .attr('stroke-dasharray', code => code === preview ? PREVIEW_DASH : dashes.get(code))
+      .attr('stroke-width', code => code === focus ? 3 : 1.5)
 
     const hitLines = hitLayer
       .selectAll('.driver-line-hit')
@@ -300,8 +347,8 @@ export function createPositionChart(container, data, clock, selection, navigator
 
   const unsubscribeMoments = navigator.subscribe(({ index }) => {
     momentMarkers
-      .classed('moment-marker-selected', item => item.index === index)
-      .attr('r', item => item.index === index ? 9 : 6)
+      .classed('moment-marker-selected', item => item.indices.includes(index))
+      .attr('r', item => item.indices.includes(index) ? 6 : 4)
     momentSpans
       .classed('moment-span-selected', item => item.index === index)
   })

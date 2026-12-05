@@ -1,7 +1,7 @@
 export function createSelection(focusCode) {
   let state = {
     selected: new Set([focusCode]),
-    hovered: null,
+    hovered: null
   }
 
   const listeners = new Set()
@@ -9,7 +9,7 @@ export function createSelection(focusCode) {
   function notify() {
     const snapshot = {
       selected: new Set(state.selected),
-      hovered: state.hovered,
+      hovered: state.hovered
     }
 
     for (const listener of listeners) {
@@ -38,7 +38,7 @@ export function createSelection(focusCode) {
 
     listener({
       selected: new Set(state.selected),
-      hovered: state.hovered,
+      hovered: state.hovered
     })
 
     return () => listeners.delete(listener)
@@ -51,7 +51,7 @@ export function createSelection(focusCode) {
 
     getState: () => ({
       selected: new Set(state.selected),
-      hovered: state.hovered,
-    }),
+      hovered: state.hovered
+    })
   }
 }

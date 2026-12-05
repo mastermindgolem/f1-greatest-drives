@@ -1,11 +1,27 @@
 export function createDriverChips(container, data, selection) {
   const focus = data.race.focusDriver
   const drivers = data.race.drivers
-    .filter(driver => driver.laps > 0)
 
-  const buttons = drivers.map(driver => {
+  const teams = new Map()
+
+  for (const driver of drivers) {
+    if (!teams.has(driver.team)) teams.set(driver.team, [])
+    teams.get(driver.team).push(driver)
+  }
+
+  const columns = [...teams.values()]
+    .map(team => team.sort((a, b) => a.grid - b.grid))
+    .sort((a, b) => a[0].grid - b[0].grid)
+
+  const placed = columns.flatMap((team, column) => (
+    team.map((driver, row) => ({ driver, column, row }))
+  ))
+
+  const buttons = placed.map(({ driver, column, row }) => {
     const button = document.createElement('button')
 
+    button.style.gridColumn = String(column + 1)
+    button.style.gridRow = String(row + 1)
     button.type = 'button'
     button.textContent = driver.code
     button.style.borderColor = driver.teamColor

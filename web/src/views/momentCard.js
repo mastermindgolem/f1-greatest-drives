@@ -5,7 +5,6 @@ export function createMomentCard(container, data, navigator) {
     .append('article')
     .attr('class', 'moment-card')
     .attr('aria-live', 'polite')
-    .style('display', 'none')
 
   const meta = article.append('p')
     .attr('class', 'moment-card-meta')
@@ -22,15 +21,13 @@ export function createMomentCard(container, data, navigator) {
     .attr('class', 'moment-card-phase')
 
   const unsubscribe = navigator.subscribe(({ index, phase: momentPhase }) => {
-    if (index === null) {
-      article.style('display', 'none')
-      return
-    }
+    article.classed('is-visible', index !== null)
+
+    if (index === null) return
 
     const moment = data.moments[index]
 
-    article.style('display', null)
-    meta.text(`Moment ${index + 1} of ${data.moments.length} · Lap ${moment.lap}`)
+    meta.text(`Moment ${index + 1} of ${data.moments.length} · Lap ${Math.floor(moment.lap)}`)
     title.text(moment.title)
     text.text(moment.text)
     position.text(`P${moment.positionBefore} → P${moment.positionAfter}`)
@@ -38,7 +35,7 @@ export function createMomentCard(container, data, navigator) {
       travelling: 'Moving',
       arrived: 'Paused',
       playing: 'Playing',
-      done: 'Finished',
+      done: 'Finished'
     }[momentPhase] ?? '')
   })
 

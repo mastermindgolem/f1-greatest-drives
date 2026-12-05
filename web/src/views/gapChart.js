@@ -3,28 +3,32 @@ import { gapPoints, lapAtTime } from '../data/laps.js'
 import {
   gapUnitAtTime,
   gapsAtTime,
-  leaderGapText,
+  leaderGapText
 } from '../data/gaps.js'
 import {
   raceStatusAtTime,
   raceStatusLabel,
-  raceStatusNote,
+  raceStatusNote
 } from '../data/raceStatus.js'
 
+const RIBBON_OFFSET = 24
+const RIBBON_HEIGHT = 5
+const RIBBON_LABEL_MIN_PX = 70
+
 export function createGapChart(container, data, clock) {
-  const width = 800
-  const height = 300
+  const width = Math.max(300, container.clientWidth)
   const margin = {
     top: 35,
     right: 45,
-    bottom: 50,
-    left: 60,
+    bottom: 64,
+    left: 60
   }
+  const teamColor = code => data.race.drivers.find(driver => driver.code === code)?.teamColor
 
   const focus = data.race.focusDriver
   const focusLaps = data.laps[focus]
   const focusDriver = data.race.drivers.find(
-    driver => driver.code === focus,
+    driver => driver.code === focus
   )
 
   const root = d3.select(container)
@@ -42,11 +46,13 @@ export function createGapChart(container, data, clock) {
   const statusPill = header.append('span')
     .attr('class', 'gap-status-pill')
 
+  const height = Math.max(140, container.clientHeight - header.node().offsetHeight)
+
   const points = gapPoints(data.laps, focus, data.race.trackStatus)
 
   const displayPoints = points.map(point => ({
     ...point,
-    gap: point.gap ?? interpolateGap(point.lap, points),
+    gap: point.gap ?? interpolateGap(point.lap, points)
   }))
 
   const values = points.filter(pt => pt.gap !== null).map(pt => pt.gap)
@@ -76,7 +82,7 @@ export function createGapChart(container, data, clock) {
   const bands = data.race.trackStatus.map(status => ({
     ...status,
     x0: lapAtTime(status.start, focusLaps),
-    x1: lapAtTime(status.end, focusLaps),
+    x1: lapAtTime(status.end, focusLaps)
   }))
 
   plot.selectAll('.status-band')
@@ -88,20 +94,14 @@ export function createGapChart(container, data, clock) {
     .attr('width', d => Math.max(1, x(d.x1) - x(d.x0)))
     .attr('height', height - margin.top - margin.bottom)
 
-  const ribbon = plot.append('g')
-    .attr('class', 'gap-status-ribbon')
-
-  const ribbonItems = ribbon.selectAll('.gap-ribbon-item')
-    .data(bands)
-    .join('g')
-    .attr('class', 'gap-ribbon-item')
-
-  ribbonItems.append('rect')
-    .attr('class', band => `status-${band.type}`)
-    .attr('x', band => x(band.x0))
-    .attr('y', height - margin.bottom - 18)
-    .attr('width', band => Math.max(2, x(band.x1) - x(band.x0)))
-    .attr('height', 12)
+  plot.selectAll('.red-flag-marker')
+    .data(bands.filter(band => band.type === 'RED'))
+    .join('line')
+    .attr('class', 'red-flag-marker')
+    .attr('x1', band => x(band.x0))
+    .attr('x2', band => x(band.x0))
+    .attr('y1', margin.top)
+    .attr('y2', height - margin.bottom)
 
   const statusTypes = [...new Set(bands.map(band => band.type))]
   const legend = svg.append('g')
@@ -136,20 +136,20 @@ export function createGapChart(container, data, clock) {
     .x(pt => x(pt.lap))
     .y(pt => y(pt.gap))
 
-  function statusSegment(band) {
-    const segment = [
-      interpolatePoint(band.x0, displayPoints),
-      ...displayPoints.filter(
-        point => point.lap > band.x0 && point.lap < band.x1,
-      ),
-      interpolatePoint(band.x1, displayPoints),
-    ]
+  const bunchedSegments = runs(points, point => point.reason !== null)
+    .filter(run => run.value)
+    .map(run => displayPoints
+      .slice(Math.max(0, run.from - 1), run.to + 2)
+      .filter(point => point.gap !== null))
 
-    return {
-      ...band,
-      points: segment.filter(point => point !== null),
-    }
-  }
+  const referenceRuns = runs(points, point => point.ref && `${point.ref}|${point.leading}`)
+    .filter(run => run.value)
+    .map(run => ({
+      ref: points[run.from].ref,
+      leading: points[run.from].leading,
+      from: points[run.from].lap - 1,
+      to: points[run.to].lap
+    }))
 
   const clipId = 'gap-chart-reveal'
 
@@ -167,24 +167,49 @@ export function createGapChart(container, data, clock) {
 
   revealed.append('path')
     .datum(displayPoints)
+    .attr('class', 'gap-area')
+    .attr('fill', focusDriver.teamColor)
+    .attr('d', d3.area()
+      .defined(point => point.gap !== null)
+      .x(point => x(point.lap))
+      .y0(y(0))
+      .y1(point => y(point.gap)))
+
+  revealed.append('path')
+    .datum(points)
     .attr('class', 'gap-line')
     .attr('stroke', focusDriver.teamColor)
     .attr('d', line)
 
   revealed.selectAll('.gap-status-line')
-    .data(bands.map(statusSegment))
+    .data(bunchedSegments)
     .join('path')
     .attr('class', 'gap-status-line')
-    .attr('stroke', focusDriver.teamColor)
-    .attr('d', band => line(band.points))
+    .attr('d', line)
 
-  revealed.selectAll('.gap-point')
-    .data(points.filter(point => point.gap !== null))
-    .join('circle')
-    .attr('class', 'gap-point')
-    .attr('cx', point => x(point.lap))
-    .attr('cy', point => y(point.gap))
-    .attr('r', 3)
+  const ribbonTop = height - margin.bottom + RIBBON_OFFSET
+  const ribbon = plot.append('g')
+    .attr('class', 'gap-ribbon')
+    .selectAll('g')
+    .data(referenceRuns)
+    .join('g')
+
+  ribbon.append('rect')
+    .attr('x', run => x(run.from))
+    .attr('y', ribbonTop)
+    .attr('width', run => Math.max(1, x(run.to) - x(run.from)))
+    .attr('height', RIBBON_HEIGHT)
+    .attr('fill', run => teamColor(run.ref))
+
+  ribbon.append('text')
+    .attr('x', run => x(run.from) + 2)
+    .attr('y', ribbonTop + RIBBON_HEIGHT + 10)
+    .attr('fill', run => teamColor(run.ref))
+    .attr('display', run => x(run.to) - x(run.from) >= RIBBON_LABEL_MIN_PX ? null : 'none')
+    .text(run => run.leading ? `vs ${run.ref} (P2)` : `vs ${run.ref} (leader)`)
+
+  ribbon.append('title')
+    .text(run => `Laps ${run.from + 1}–${run.to}: ${run.leading ? `lead over ${run.ref}` : `gap to leader ${run.ref}`}`)
 
   const ghostLine = plot.append('path')
     .datum(displayPoints)
@@ -244,9 +269,9 @@ export function createGapChart(container, data, clock) {
     }
 
     readout.text(
-      leaderGapText(data, t, gaps, gapUnitAtTime(data, t)) ?? '—',
+      leaderGapText(data, t, gaps, gapUnitAtTime(data, t)) ?? '—'
     )
-    note.text(raceStatusNote(status))
+    note.text(bunchedNote(status, points.find(point => point.lap === Math.floor(lap) + 1)))
     statusPill
       .attr('class', `gap-status-pill status-${status}`)
       .text(raceStatusLabel(status))
@@ -256,13 +281,31 @@ export function createGapChart(container, data, clock) {
   return unsubscribe
 }
 
+function bunchedNote(status, point) {
+  if (status === 'sc') return 'Field bunched by the safety car'
+  if (status === 'red') return 'Red flag, field bunched'
+  if (status === 'racing' && point?.reason === 'restart') return 'Restart lap, field still bunched'
+  return raceStatusNote(status)
+}
+
+function runs(items, key) {
+  const result = []
+  items.forEach((item, index) => {
+    const value = key(item)
+    const last = result.at(-1)
+    if (last && last.value === value) last.to = index
+    else result.push({ value, from: index, to: index })
+  })
+  return result
+}
+
 function interpolateGap(lap, points) {
   const before = points
     .filter(point => point.gap !== null && point.lap <= lap)
     .at(-1)
 
   const after = points.find(
-    point => point.gap !== null && point.lap >= lap,
+    point => point.gap !== null && point.lap >= lap
   )
 
   if (!before || !after) return null

@@ -1,14 +1,6 @@
-export function createClockReadout(container, clock, onUserInput = () => {}) {
+export function createClockReadout(container, clock) {
   const display = document.createElement('time')
-  const button = document.createElement('button')
-
-  button.type = 'button'
-  const onClick = () => {
-    onUserInput()
-    clock.toggle()
-  }
-  button.addEventListener('click', onClick)
-  container.append(display, button)
+  container.append(display)
 
   function formatTime(seconds) {
     const total = Math.floor(seconds)
@@ -18,14 +10,8 @@ export function createClockReadout(container, clock, onUserInput = () => {}) {
     return `${hours}:${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
   }
 
-  const unsubscribe = clock.subscribe(({ t, playing }) => {
+  return clock.subscribe(({ t }) => {
     display.textContent = formatTime(t)
     display.dateTime = `PT${t}S`
-    button.textContent = playing ? 'Pause' : 'Play'
   })
-
-  return () => {
-    unsubscribe()
-    button.removeEventListener('click', onClick)
-  }
 }

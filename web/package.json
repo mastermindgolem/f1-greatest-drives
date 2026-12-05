@@ -12,6 +12,7 @@
     "vite": "^8.3.6"
   },
   "dependencies": {
+    "@fontsource/titillium-web": "^5.3.0",
     "d3": "^7.9.2"
   }
 }

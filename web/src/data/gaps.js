@@ -87,7 +87,7 @@ export function gapsAtTime(data, time) {
       code: driver.code,
       teamColor: driver.teamColor,
       gap: smoothed(relativeGap, data, driver.code, time),
-      meters: smoothed(relativeMeters, data, driver.code, time),
+      meters: smoothed(relativeMeters, data, driver.code, time)
     }))
 }
 

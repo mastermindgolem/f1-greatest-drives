@@ -4,6 +4,7 @@ const PADDING = 50
 const LABEL_OFFSET = 26
 const START_TICK = 14
 const ZOOM_MS = 800
+const COVER_GAP = 12
 
 function nearestIndex(points, x, y) {
   return d3.minIndex(points, ([px, py]) => (px - x) ** 2 + (py - y) ** 2)
@@ -32,7 +33,7 @@ function startTick(points) {
   const [nx, ny] = outwardNormal(points, 0)
   return [
     [px - nx * START_TICK, py - ny * START_TICK],
-    [px + nx * START_TICK, py + ny * START_TICK],
+    [px + nx * START_TICK, py + ny * START_TICK]
   ]
 }
 
@@ -41,7 +42,7 @@ export function createTrackMap(container, data) {
 
   const pathPoints = [
     points.at(-1),
-    ...points.slice(0, -1),
+    ...points.slice(0, -1)
   ]
   const outline = d3.line().curve(d3.curveCatmullRomClosed)(pathPoints)
 
@@ -90,16 +91,46 @@ export function createTrackMap(container, data) {
       .style('--map-scale', pixelsPerUnit(box) / pixelsPerUnit(fullView) || 1)
   }
 
-  function zoomTo(box) {
+  function fitBelow(box, cover) {
+    const bounds = svg.node().getBoundingClientRect()
+    const rect = cover?.getBoundingClientRect()
+    if (!rect || !bounds.width || !bounds.height) return box
+
+    const top = Math.max(0, rect.bottom - bounds.top + COVER_GAP)
+    const height = bounds.height - top
+    if (height <= 0) return box
+
+    const scale = Math.min(bounds.width / box[2], height / box[3])
+    const cx = box[0] + box[2] / 2
+    const cy = box[1] + box[3] / 2
+    return [
+      cx - bounds.width / 2 / scale,
+      cy - (top + height / 2) / scale,
+      bounds.width / scale,
+      bounds.height / scale
+    ]
+  }
+
+  function zoomTo(box, delay = 0, cover = null) {
     const from = view
 
     svg.interrupt('zoom')
       .transition('zoom')
+      .delay(delay)
       .duration(ZOOM_MS)
       .ease(d3.easeCubicInOut)
       .tween('viewBox', () => {
-        return t => applyView(d3.interpolateArray(from, box)(t))
+        const target = fitBelow(box, cover?.())
+        return t => applyView(d3.interpolateArray(from, target)(t))
       })
+  }
+
+  function includeInFullView(extraPoints) {
+    const xs = [fullView[0], fullView[0] + fullView[2], ...extraPoints.map(([x]) => x - PADDING / 2), ...extraPoints.map(([x]) => x + PADDING / 2)]
+    const ys = [fullView[1], fullView[1] + fullView[3], ...extraPoints.map(([, y]) => y - PADDING / 2), ...extraPoints.map(([, y]) => y + PADDING / 2)]
+    const showingFull = view === fullView
+    fullView.splice(0, 4, Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+    if (showingFull) applyView(fullView)
   }
 
   applyView(fullView)
@@ -108,6 +139,7 @@ export function createTrackMap(container, data) {
     svg: svg.node(),
     trackPath: trackPath.node(),
     fullView,
+    includeInFullView,
     zoomTo,
     reset: () => zoomTo(fullView)
   }

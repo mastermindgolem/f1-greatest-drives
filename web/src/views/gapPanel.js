@@ -2,18 +2,18 @@ import * as d3 from 'd3'
 import {
   gapUnitAtTime,
   gapsAtTime,
-  leaderGapText,
+  leaderGapText
 } from '../data/gaps.js'
 import { officialPositionAt } from '../data/positions.js'
 import {
   raceStatusAtTime,
   raceStatusLabel,
-  raceStatusNote,
+  raceStatusNote
 } from '../data/raceStatus.js'
 
 export function createGapPanel(container, data, clock, selection, navigator) {
-  const width = 800
-  const height = 170
+  const width = Math.max(300, Math.round(container.clientWidth))
+  const height = 130
   const time = {
     window: 15,
     ticks: [-15, -10, -5, 0, 5, 10, 15],
@@ -23,7 +23,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
       ? '0'
       : `${value > 0 ? '+' : ''}${value}s`,
     label: 'Time gaps · ±15s',
-    drs: true,
+    drs: true
   }
   const units = {
     time,
@@ -42,14 +42,14 @@ export function createGapPanel(container, data, clock, selection, navigator) {
         ? '0'
         : `${value > 0 ? '+' : ''}${value} m`,
       label: 'Track distance · ±100 m',
-      drs: false,
-    },
+      drs: false
+    }
   }
   const margin = {
     left: 55,
-    right: 55,
+    right: 55
   }
-  const baselineY = 120
+  const baselineY = 100
   const focus = data.race.focusDriver
   const root = d3.select(container)
 
@@ -69,13 +69,10 @@ export function createGapPanel(container, data, clock, selection, navigator) {
     .attr('class', 'gap-panel-mode')
     .text('Time gaps · ±15s')
 
-  const statusRow = root.append('div')
-    .attr('class', 'gap-status-row')
-
-  const statusPill = statusRow.append('span')
+  const statusPill = summary.append('span')
     .attr('class', 'gap-status-pill')
 
-  const statusNote = statusRow.append('span')
+  const statusNote = summary.append('span')
     .attr('class', 'gap-status-note')
 
   const svg = root
@@ -96,26 +93,26 @@ export function createGapPanel(container, data, clock, selection, navigator) {
   plot.append('rect')
     .attr('class', 'gap-beyond gap-beyond-ahead')
     .attr('x', margin.left - 12)
-    .attr('y', baselineY - 22)
+    .attr('y', baselineY - 20)
     .attr('width', 12)
-    .attr('height', 44)
+    .attr('height', 40)
 
   plot.append('rect')
     .attr('class', 'gap-beyond gap-beyond-behind')
     .attr('x', width - margin.right)
-    .attr('y', baselineY - 22)
+    .attr('y', baselineY - 20)
     .attr('width', 12)
-    .attr('height', 44)
+    .attr('height', 40)
 
   const drsAhead = plot.append('rect')
     .attr('class', 'gap-drs gap-drs-ahead')
-    .attr('y', baselineY - 22)
-    .attr('height', 44)
+    .attr('y', baselineY - 20)
+    .attr('height', 40)
 
   const drsBehind = plot.append('rect')
     .attr('class', 'gap-drs gap-drs-behind')
-    .attr('y', baselineY - 22)
-    .attr('height', 44)
+    .attr('y', baselineY - 20)
+    .attr('height', 40)
 
   plot.append('line')
     .attr('class', 'gap-baseline')
@@ -147,7 +144,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
         .attr('class', 'gap-dot-lane')
 
       lane.append('circle')
-        .attr('r', 7)
+        .attr('r', 6)
         .attr('fill', driver => driver.teamColor)
 
       lane.append('text')
@@ -167,7 +164,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
   const edgeLabels = plot.selectAll('.gap-edge-label')
     .data([
       { side: 'ahead', value: -units.time.window },
-      { side: 'behind', value: units.time.window },
+      { side: 'behind', value: units.time.window }
     ])
     .join('text')
     .attr('class', d => `gap-edge-label gap-edge-${d.side}`)
@@ -176,7 +173,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
     .attr('text-anchor', 'middle')
 
   const focusDriver = data.race.drivers.find(
-    driver => driver.code === focus,
+    driver => driver.code === focus
   )
 
   const focusMarker = plot.append('g')
@@ -210,7 +207,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
       closestAhead?.code,
       closestBehind?.code,
       hovered,
-      ...selected,
+      ...selected
     ])
 
     cars.select('.gap-dot-code')
@@ -231,7 +228,8 @@ export function createGapPanel(container, data, clock, selection, navigator) {
   const unsubscribeClock = clock.subscribe(({ t }) => {
     const status = raceStatusAtTime(data, t)
     const gaps = status === 'racing' ? gapsAtTime(data, t) : null
-    const baseUnitName = gapUnitAtTime(data, t)
+    const momentUnit = inMoment() ? data.moments[navigator.getState().index].gapUnit : undefined
+    const baseUnitName = momentUnit ?? gapUnitAtTime(data, t)
     const unitName = baseUnitName === 'time' && inMoment() ? 'closeTime' : baseUnitName
     const unit = units[unitName]
     const gapByCode = new Map(gaps?.map(gap => [gap.code, gap]) ?? [])
@@ -245,7 +243,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
       axis.call(
         d3.axisBottom(x)
           .tickValues(unit.ticks)
-          .tickFormat(unit.tick),
+          .tickFormat(unit.tick)
       )
     }
 
@@ -263,7 +261,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
       .filter(driver => driver.laps > 0)
       .map(driver => ({
         code: driver.code,
-        position: officialPositionAt(data.timeline, driver.code, t) ?? Infinity,
+        position: officialPositionAt(data.timeline, driver.code, t) ?? Infinity
       }))
       .sort((a, b) => a.position - b.position)
 
@@ -271,11 +269,11 @@ export function createGapPanel(container, data, clock, selection, navigator) {
 
     position.text(focusPosition ? `P${focusPosition}` : '')
     leaderGap.text(
-      leaderGapText(data, t, gaps, currentUnitName) ?? '',
+      leaderGapText(data, t, gaps, currentUnitName) ?? ''
     )
 
     const laneByCode = new Map(
-      runningOrder.map((driver, rank) => [driver.code, rank % 4]),
+      runningOrder.map((driver, rank) => [driver.code, rank % 4])
     )
 
     cars
@@ -293,7 +291,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
     cars.select('.gap-dot-lane')
       .attr('transform', driver => {
         const lane = laneByCode.get(driver.code) ?? 0
-        return `translate(0, ${baselineY - 22 - lane * 18})`
+        return `translate(0, ${baselineY - 20 - lane * 15})`
       })
 
     const aheadCount = gaps
@@ -310,11 +308,11 @@ export function createGapPanel(container, data, clock, selection, navigator) {
 
     drsAhead.classed(
       'gap-drs-active',
-      unit.drs && closestAhead?.gap >= -1,
+      unit.drs && closestAhead?.gap >= -1
     )
     drsBehind.classed(
       'gap-drs-active',
-      unit.drs && closestBehind?.gap <= 1,
+      unit.drs && closestBehind?.gap <= 1
     )
 
     edgeLabels
