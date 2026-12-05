@@ -20,7 +20,6 @@ moments:
       video: main
       start: 88
       end: 93
-    driver: "ALB"
   - id: 1
     lap: 0
     hold: true
@@ -30,23 +29,95 @@ moments:
       video: main
       start: 99
       end: 105
-    driver: "STR"
   - id: 2
     lap: 1
     title: "First lap charge"
-    endLap: 1
-    speed: 3
+    clipOffset: 5.2
     text: "Verstappen cuts through the field on the first lap, overtaking [a], [b], [c], and [d]."
     clip:
       video: main
       start: 117
       end: 150
   - id: 3
-    lap: 2
+    lap: 2.01
     title: "Passing Hamilton"
     text: "Verstappen overtakes on the inside of Turn 1."
     clip:
       video: main
       start: 157
       end: 171
-    corner: 1
+  - id: 4
+    lap: 5.055
+    title: "Verstappen taking the inside into the S turn."
+    text: "Verstappen holds the overtake on Gasly moving into P9."
+    clip:
+      video: main
+      start: 172
+      end: 179
+  - id: 5
+    lap: 6.22
+    title: "Passing Alonso on the straight."
+    text: "Verstappen catches the slipstream into P8."
+    clip:
+      video: main
+      start: 185
+      end: 193
+  - id: 6
+    lap: 10.07
+    title: "Dive past Piastri into Turn 1."
+    text: "Verstappen goes up the inside of Piastri at Turn 1 to take P7."
+    clip:
+      video: main
+      start: 200
+      end: 215
+  - id: 7
+    lap: 11.503
+    title: "Wheel to wheel with Lawson."
+    text: "A lap later Verstappen gets alongside Lawson and takes P6."
+    clip:
+      video: main
+      start: 234
+      end: 244
+  - id: 8
+    lap: 28.7659
+    driver: "RUS"
+    title: "Three drivers pit due to rain."
+    text: "Leclerc, Russell, Tsunoda, and Norris pit while Verstappen stays out to move to P2."
+    clip:
+      video: main
+      start: 280
+      end: 287
+  - id: 9
+    lap: 32.3909
+    driver: "COL"
+    title: "Red flag on the track."
+    text: "Verstappen was able to pit while not losing position."
+    clip:
+      video: main
+      start: 329
+      end: 339
+  - id: 10
+    lap: 39.8144
+    driver: "SAI"
+    title: "Sainz brings out the safety car."
+    text: "Verstappen closes the gap to Ocon."
+    clip:
+      video: main
+      start: 370
+      end: 381.5
+  - id: 11
+    lap: 43.056
+    title: "Verstappen takes P1."
+    text: "Verstappen dives up the inside and takes the lead against Ocon."
+    clip:
+      video: main
+      start: 393
+      end: 407
+  - id: 12
+    lap: 69.891
+    title: "Verstappen finishes P1."
+    text: "Verstappen crosses the finish line to complete a great drive."
+    clip:
+      video: main
+      start: 426
+      end: 438

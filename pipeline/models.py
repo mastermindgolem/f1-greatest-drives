@@ -59,10 +59,20 @@ class MomentClip:
     end: float
 
 
+GapUnit = Literal["time", "distance"]
+GAP_UNITS = ("time", "distance")
+
+
+@dataclass(frozen=True)
+class MomentZoom:
+    start: float
+    end: float
+
+
 @dataclass(frozen=True)
 class Moment:
     id: int
-    lap: int
+    lap: int | float
     title: str
     text: str
     clip: MomentClip | None = None
@@ -72,6 +82,31 @@ class Moment:
     endLap: int | None = None
     endCorner: int | None = None
     hold: bool = False
+    clipOffset: float | None = None
+    driverHighlight: tuple[str, ...] = ()
+    gapUnit: GapUnit | None = None
+    zoom: MomentZoom | Literal[False] | None = None
+
+
+def _is_driver_code(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 3 and value.upper() == value
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _parse_zoom(raw: object, index: int) -> MomentZoom | Literal[False] | None:
+    if raw is None or raw is True:
+        return None
+    if raw is False:
+        return False
+    if not isinstance(raw, dict) or set(raw) != {"from", "to"}:
+        raise ValueError(f"moments[{index}].zoom must be false or a mapping with from and to")
+    start, end = raw["from"], raw["to"]
+    if not _is_number(start) or not _is_number(end) or not (0 <= start < 1 and 0 <= end < 1):
+        raise ValueError(f"moments[{index}].zoom from and to must be lap fractions in [0, 1)")
+    return MomentZoom(start=float(start), end=float(end))
 
 
 def _parse_videos(raw: object) -> tuple[Video, ...]:
@@ -115,8 +150,13 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
         if item["id"] in seen_ids:
             raise ValueError(f"moments[{index}].id must be unique; {item['id']} is repeated")
         seen_ids.add(item["id"])
-        if not isinstance(item["lap"], int) or isinstance(item["lap"], bool) or item["lap"] < 0:
-            raise ValueError(f"moments[{index}].lap must be a non-negative integer")
+        lap = item["lap"]
+        if isinstance(lap, bool) or not isinstance(lap, (int, float)) or lap < 0:
+            raise ValueError(f"moments[{index}].lap must be a non-negative number")
+        if lap != int(lap) and lap < 1:
+            raise ValueError(f"moments[{index}].lap: decimal laps must be >= 1 (lap 0 is pre-race)")
+        if lap != int(lap) and item.get("corner") is not None:
+            raise ValueError(f"moments[{index}] cannot have both a decimal lap and a corner")
         if not isinstance(item["title"], str) or not isinstance(item["text"], str):
             raise ValueError(f"moments[{index}].title and text must be strings")
 
@@ -141,11 +181,28 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
         corner = item.get("corner")
         if corner is not None and (not isinstance(corner, int) or isinstance(corner, bool)):
             raise ValueError(f"moments[{index}].corner must be an integer")
+        clip_offset = item.get("clipOffset")
+        if clip_offset is not None and (not isinstance(clip_offset, (int, float)) or isinstance(clip_offset, bool) or clip_offset < 0):
+            raise ValueError(f"moments[{index}].clipOffset must be a non-negative number")
+        if clip_offset is not None and "clip" not in item:
+            raise ValueError(f"moments[{index}].clipOffset requires a clip")
         hold = item.get("hold")
         if hold is not None and (not isinstance(hold, bool)):
             raise ValueError(f"moments[{index}].hold must be a boolean")
         if hold is None:
             hold = False
+
+        highlight = item.get("driverHighlight", [])
+        if not isinstance(highlight, list) or not all(_is_driver_code(code) for code in highlight):
+            raise ValueError(f"moments[{index}].driverHighlight must be a list of three-letter uppercase codes")
+
+        gap_unit = item.get("gapUnit")
+        if gap_unit is not None and gap_unit not in GAP_UNITS:
+            raise ValueError(f"moments[{index}].gapUnit must be one of {', '.join(GAP_UNITS)}")
+
+        zoom = _parse_zoom(item.get("zoom"), index)
+
+        lap = int(lap) if lap == int(lap) else float(lap)
 
         clip = None
         if "clip" in item:
@@ -178,7 +235,21 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
             if start >= end:
                 raise ValueError(f"moments[{index}].clip.start must be less than end")
             clip = MomentClip(videoId=video_id, start=float(start), end=float(end))
-        moments.append(Moment(id=item["id"], lap=item["lap"], title=item["title"], text=item["text"], clip=clip, corner=corner, driver=driver, speed=float(speed) if speed is not None else None, endLap=end_lap, endCorner=end_corner, hold=hold))
+        moments.append(Moment(
+            id=item["id"], 
+            lap=lap, 
+            title=item["title"], 
+            text=item["text"], 
+            clip=clip, 
+            corner=corner, 
+            driver=driver, 
+            speed=float(speed) if speed is not None else None,
+            endLap=end_lap, 
+            endCorner=end_corner, hold=hold, 
+            clipOffset=float(clip_offset) if clip_offset is not None else None, 
+            driverHighlight=tuple(highlight), 
+            gapUnit=gap_unit, 
+            zoom=zoom))
     return tuple(moments)
 
 class Driver(TypedDict):
@@ -229,9 +300,12 @@ class MomentClipOutput(TypedDict):
     title: str
     channel: str
 
+MomentZoomOutput = TypedDict("MomentZoomOutput", {"from": float, "to": float})
+
+
 class MomentOutput(TypedDict):
     id: int
-    lap: int
+    lap: int | float
     title: str
     text: str
     time: float
@@ -242,6 +316,11 @@ class MomentOutput(TypedDict):
     speed: NotRequired[float]
     endTime: NotRequired[float]
     hold: NotRequired[bool]
+    clipOffset: NotRequired[float]
+    driver: NotRequired[str]
+    driverHighlight: NotRequired[list[str]]
+    gapUnit: NotRequired[GapUnit]
+    zoom: NotRequired[MomentZoomOutput | Literal[False]]
 
 
 MomentOutputList = list[MomentOutput]

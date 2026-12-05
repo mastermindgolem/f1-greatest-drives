@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 from fastf1.core import Session
 
@@ -73,16 +75,21 @@ def build_moments(
 
     outputs: MomentOutputList = []
     handled_non_starters: list[str] = []
+    lap_zero_count = 0
 
     videos = {video.id: video for video in config.videos}
 
     for moment in config.moments:
-        if moment.lap < 0 or moment.lap > total_laps:
-            raise ValueError(f"moment {moment.id} has lap {moment.lap}; expected 0..{total_laps}")
+        if moment.lap < 0 or moment.lap >= total_laps + 1:
+            raise ValueError(f"moment {moment.id} has lap {moment.lap}; expected 0 to below {total_laps + 1}")
+        lap_number = math.floor(moment.lap)
+        lap_fraction = moment.lap - lap_number
         if moment.corner is not None:
             if moment.lap == 0:
                 raise ValueError(f"moment {moment.id} has a corner on lap 0")
             corner_at = _corner_at(track, moment.corner)
+        elif lap_fraction:
+            corner_at = lap_fraction
         else:
             corner_at = None
 
@@ -113,31 +120,50 @@ def build_moments(
             output["corner"] = moment.corner
         if moment.speed is not None:
             output["speed"] = moment.speed
+        if moment.driver is not None:
+            if moment.driver not in laps:
+                raise ValueError(f"moment {moment.id} driver {moment.driver} has no lap data")
+            output["driver"] = moment.driver
         if moment.hold:
             output["hold"] = True
+        if moment.clipOffset is not None:
+            output["clipOffset"] = moment.clipOffset
+        if moment.driverHighlight:
+            missing = [code for code in moment.driverHighlight if not laps.get(code)]
+            if missing:
+                raise ValueError(f"moment {moment.id} driverHighlight {', '.join(missing)} has no lap data")
+            output["driverHighlight"] = list(moment.driverHighlight)
+        if moment.gapUnit is not None:
+            output["gapUnit"] = moment.gapUnit
+        if moment.zoom is False:
+            output["zoom"] = False
+        elif moment.zoom is not None:
+            output["zoom"] = {"from": moment.zoom.start, "to": moment.zoom.end}
 
         if moment.lap == 0:
-            driver = session.get_driver(moment_driver)
-            grid = _required_int(driver["GridPosition"], f"moment {moment.id} driver grid position")
             focus = session.get_driver(config.focusDriver)
             focus_grid = _required_int(focus["GridPosition"], "focus driver grid position")
-            if str(driver["Status"]).lower() not in {"did not start", "withdrawn", "dns"}:
-                raise ValueError(f"moment {moment.id} driver {moment_driver} did start")
-            if grid >= focus_grid:
-                raise ValueError(f"moment {moment.id} driver {moment_driver} was not ahead of {config.focusDriver} on the grid")
-            if moment_driver in handled_non_starters:
-                raise ValueError(f"moment {moment.id} handles driver {moment_driver} more than once")
-            before = focus_grid - len(handled_non_starters)
+            if moment.driver is not None:
+                driver = session.get_driver(moment_driver)
+                grid = _required_int(driver["GridPosition"], f"moment {moment.id} driver grid position")
+                if str(driver["Status"]).lower() not in {"did not start", "withdrawn", "dns"}:
+                    raise ValueError(f"moment {moment.id} driver {moment_driver} did start")
+                if grid >= focus_grid:
+                    raise ValueError(f"moment {moment.id} driver {moment_driver} was not ahead of {config.focusDriver} on the grid")
+                if moment_driver in handled_non_starters:
+                    raise ValueError(f"moment {moment.id} handles driver {moment_driver} more than once")
+                handled_non_starters.append(moment_driver)
+            before = focus_grid - lap_zero_count
             output["time"] = 0.0
             output["positionBefore"] = before
             output["positionAfter"] = before - 1
-            handled_non_starters.append(moment_driver)
+            lap_zero_count += 1
         else:
-            lap_row = focus_laps.get(moment.lap)
+            lap_row = focus_laps.get(lap_number)
             if lap_row is None:
                 raise ValueError(f"moment {moment.id} refers to lap {moment.lap}, but {config.focusDriver} has no such lap")
-            previous = focus_laps.get(moment.lap - 1)
-            output["time"] = round(_time_at_lap_distance(timeline, config.focusDriver, lap_row, moment.lap, corner_at), 3)
+            previous = focus_laps.get(lap_number - 1)
+            output["time"] = round(_time_at_lap_distance(timeline, config.focusDriver, lap_row, lap_number, corner_at), 3)
             before = previous["position"] if previous is not None else _grid_position_before_start(session, config.focusDriver)
             output["positionBefore"] = _required_int(before, f"moment {moment.id} position before")
             output["positionAfter"] = _required_int(lap_row["position"], f"moment {moment.id} position after")

@@ -185,7 +185,7 @@ def moments_checks(race: dict[str, Any], laps: dict[str, list[dict[str, Any]]], 
     focus_grid = next(driver["grid"] for driver in race["drivers"] if driver["code"] == focus)
     non_starters_ahead = sum(1 for driver in race["drivers"] if 0 < driver["grid"] < focus_grid and str(driver["status"]).lower() in DNS_STATUSES)
     for output, expected_moment in zip(moments, expected):
-        lap = expected_moment.lap
+        lap = math.floor(expected_moment.lap)
         if lap == 0:
             expected_before = focus_grid - handled
             expected_after = expected_before - 1
