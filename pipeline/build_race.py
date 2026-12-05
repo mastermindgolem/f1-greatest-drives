@@ -30,7 +30,7 @@ if __name__ == "__main__":
     meta = build_meta(session, config, race_duration, track_status_list, suspension_list)
     laps = build_laps(session, race_start)
     track = build_track(session, config.focusDriver)
-    timeline = build_timeline(session, race_start, laps, track["lapLength"])
+    timeline = build_timeline(session, race_start, laps, track["lapLength"], suspension_list)
     try:
         moments = build_moments(session, config, laps, timeline, track)
     except ValueError as e:

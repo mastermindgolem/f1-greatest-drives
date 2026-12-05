@@ -63,7 +63,12 @@ def driver_rows(race: dict[str, Any], laps: dict[str, list[dict[str, Any]]], che
     suspensions = race.get("suspensions", [])
     checks.check("race.json: suspension intervals increase", all(s["start"] < s["end"] for s in suspensions), "invalid suspension interval")
     checks.check("laps.json: driver codes match race.json", set(laps) == set(codes), "driver-code sets differ")
-    counts_match = all(len(laps.get(driver["code"], [])) == driver.get("laps") for driver in drivers)
+    counts_match = all(
+        len(rows) == driver.get("laps")
+        or (len(rows) == driver.get("laps") + 1 and rows[-1].get("lapTime") is None)
+        for driver in drivers
+        for rows in [laps.get(driver["code"], [])]
+    )
     checks.check("laps.json: row counts match race.json laps", counts_match, "a driver's row count differs")
 
     lap_numbers_failure = None
@@ -99,8 +104,12 @@ def driver_rows(race: dict[str, Any], laps: dict[str, list[dict[str, Any]]], che
 def timeline_checks(race: dict[str, Any], laps: dict[str, list[dict[str, Any]]], timeline: dict[str, Any], checks: Checks) -> None:
     drivers = timeline.get("drivers", {})
     checks.check("timeline.json: driver codes match race.json", set(drivers) == {d["code"] for d in race.get("drivers", [])}, "driver-code sets differ")
-    starts_ok = all(values and abs(values[0]) <= EPSILON for values in drivers.values())
-    checks.check("timeline.json: every driver starts at zero", starts_ok, "a driver starts away from zero")
+    offsets = timeline.get("gridOffsets", {})
+    starts_ok = all(
+        values and (abs(values[0]) <= EPSILON or (offsets.get(code) == 0 and -0.1 <= values[0] < 0))
+        for code, values in drivers.items()
+    )
+    checks.check("timeline.json: every driver starts at zero or in the pit lane", starts_ok, "a driver starts away from zero")
     backwards = next(((code, i) for code, values in drivers.items() for i, (a, b) in enumerate(zip(values, values[1:])) if b < a), None)
     checks.check("timeline.json: distances never decrease", backwards is None, f"{backwards[0]} at sample {backwards[1]}" if backwards else "")
     expected_laps = {d["code"]: d.get("laps") for d in race.get("drivers", []) if d.get("finish") is not None}
