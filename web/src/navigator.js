@@ -1,22 +1,166 @@
 import { createFreeState, step } from './navigatorState.js'
+import { sameGroup } from './data/momentGroups.js'
+import { distanceAt, timeReaching } from './data/positions.js'
+import { trackStatusAt, trackStatusChanges } from './data/raceStatus.js'
+import { leaderFastestLaps } from './data/fastestLaps.js'
 
-const LEAD = 3
+export const LEAD = 3
 const TRAVEL_SPEED = 60
 const MOMENT_SPEED = 1
 const DEFAULT_LENGTH = 5
+const MIN_LAP_RUN = 0.15
+const SKIP_FADE_MS = 350
+const SKIP_HOLD_MS = 1400
+export const STATUS_HOLD_MS = 2400
+const MAX_STEP_FRAMES = 0.3
 
-export function createNavigator(clock, moments) {
+export function createNavigator(clock, data) {
+  const { moments } = data
+  const focus = data.race.focusDriver
+  const statusChanges = trackStatusChanges(data.race.trackStatus)
+  const fastestLaps = leaderFastestLaps(data.laps, focus)
   let state = createFreeState()
   let startAt = null
   let endAt = null
   let busy = false
+  let chaining = false
+  let delayTimer = null
+  let delayLeft = 0
+  let delayStarted = 0
+  let lapSkip = null
+  let banner = null
+  let skipTimers = []
+  let cause = null
+  let statusFlash = null
+  let statusTimer = null
+  let flashCount = 0
+  let fastestFlash = null
+  let previousT = clock.getState().t
 
   const listeners = new Set()
 
-  function notify() {
-    const snapshot = { ...state }
+  function snapshot() {
+    return { ...state, banner, cause, statusFlash, fastestFlash }
+  }
 
-    for (const listener of listeners) listener(snapshot)
+  function notify() {
+    const current = snapshot()
+
+    for (const listener of listeners) listener(current)
+  }
+
+  function planLapSkip(from, to) {
+    const fromDistance = distanceAt(data.timeline, focus, from)
+    const toDistance = distanceAt(data.timeline, focus, to)
+
+    let leaveLap = Math.ceil(fromDistance)
+    if (leaveLap - fromDistance < MIN_LAP_RUN) leaveLap += 1
+    let joinLap = Math.floor(toDistance)
+    if (toDistance - joinLap < MIN_LAP_RUN) joinLap -= 1
+    if (joinLap <= leaveLap) return null
+    if (fastestLaps.some(event => event.time > from && event.time < to)) return null
+
+    const leaveAt = timeReaching(data.timeline, focus, leaveLap)
+    const joinAt = timeReaching(data.timeline, focus, joinLap)
+    if (leaveAt === null || joinAt === null) return null
+
+    return { leaveAt, joinAt, laps: joinLap - leaveLap, lap: joinLap + 1, started: false }
+  }
+
+  function clearLapSkip() {
+    skipTimers.forEach(clearTimeout)
+    skipTimers = []
+    lapSkip = null
+    banner = null
+  }
+
+  function travelStop(t) {
+    const target = lapSkip && !lapSkip.started ? lapSkip.leaveAt : startAt
+    const change = statusChanges.find(change => change.time > t)
+    return change && change.time < target ? change.time : target
+  }
+
+  function resumeTravel() {
+    clock.setStopAt(travelStop(clock.getState().t))
+    clock.play()
+  }
+
+  function showStatus(change) {
+    flashCount += 1
+    statusFlash = { ...change, id: flashCount }
+    notify()
+  }
+
+  function holdForStatus(change, then) {
+    statusTimer = setTimeout(() => {
+      statusTimer = null
+      then()
+    }, STATUS_HOLD_MS)
+    clock.pause()
+    showStatus(change)
+  }
+
+  function clearStatus() {
+    clearTimeout(statusTimer)
+    statusTimer = null
+  }
+
+  function crossed(events, from, to, speed) {
+    const step = to - from
+    if (step <= 0 || step > speed * MAX_STEP_FRAMES) return null
+    return events.find(event => from < event.time && event.time <= to) ?? null
+  }
+
+  function announceFastest(from, to, speed) {
+    const event = crossed(fastestLaps, from, to, speed)
+    if (!event) return
+    flashCount += 1
+    fastestFlash = { ...event, id: flashCount }
+    notify()
+  }
+
+  function startLapSkip() {
+    const skip = lapSkip
+    const leftAt = clock.getState().t
+    skip.started = true
+    clock.pause()
+    banner = {
+      title: `${skip.laps} lap${skip.laps === 1 ? '' : 's'} later`,
+      subtitle: `Lap ${skip.lap}`
+    }
+    notify()
+
+    skipTimers.push(setTimeout(() => {
+      clock.seek(skip.joinAt)
+      skipTimers.push(setTimeout(() => {
+        const before = trackStatusAt(data.race.trackStatus, leftAt)
+        const after = trackStatusAt(data.race.trackStatus, skip.joinAt)
+        lapSkip = null
+        banner = null
+        notify()
+        if (after === before) resumeTravel()
+        else holdForStatus({ time: skip.joinAt, type: before === 'RED' && after === 'GREEN' ? 'RESTART' : after }, resumeTravel)
+      }, SKIP_HOLD_MS))
+    }, SKIP_FADE_MS))
+  }
+
+  function skipSuspension(t) {
+    const suspension = data.race.suspensions.find(
+      s => t >= s.start && t < s.end && startAt > s.end
+    )
+    if (!suspension) return false
+
+    const near = change => change.time >= suspension.start - 5 && change.time <= suspension.end + 5
+    const red = statusChanges.find(change => change.type === 'RED' && near(change))
+    const restart = statusChanges.find(change => change.type === 'RESTART' && near(change))
+    const jump = () => {
+      if (restart) holdForStatus({ ...restart, time: suspension.end }, resumeTravel)
+      clock.seek(suspension.end)
+      if (!restart && !lapSkip?.started) resumeTravel()
+    }
+    if (red) holdForStatus(red, jump)
+    else jump()
+    return true
   }
 
   function dispatch(event) {
@@ -33,6 +177,8 @@ export function createNavigator(clock, moments) {
 
     const previous = state
     state = nextState
+    cause = event.type
+    if (event.type === 'rewind' || event.type === 'finish') chaining = false
     busy = true
     let reachedImmediately = false
 
@@ -44,20 +190,74 @@ export function createNavigator(clock, moments) {
     }
 
     if (reachedImmediately) dispatch({ type: 'reached' })
+
+    continueChain(event)
+  }
+
+  function continueChain(event) {
+    const finished = event.type === 'reached' || event.type === 'clipEnded'
+
+    if (state.phase === 'done' && finished && sameGroup(moments, state.index, state.index + 1)) {
+      chaining = true
+      dispatch({ type: 'next' })
+    } else if (state.phase === 'arrived' && chaining) {
+      chaining = false
+      dispatch({ type: 'play' })
+    } else if (state.phase !== 'travelling') {
+      chaining = false
+    }
+  }
+
+  function clearDelay() {
+    clearTimeout(delayTimer)
+    delayTimer = null
+    delayLeft = 0
+  }
+
+  function startDelay(ms) {
+    delayStarted = performance.now()
+    delayLeft = ms
+    delayTimer = setTimeout(() => {
+      delayTimer = null
+      delayLeft = 0
+      clock.play()
+    }, ms)
+  }
+
+  function togglePause() {
+    if (state.phase !== 'playing') return
+
+    if (delayTimer) {
+      clearTimeout(delayTimer)
+      delayTimer = null
+      delayLeft -= performance.now() - delayStarted
+    } else if (delayLeft > 0) {
+      startDelay(delayLeft)
+    } else {
+      clock.toggle()
+    }
   }
 
   function applyTransition(previous, next, event) {
+    clearDelay()
+    clearLapSkip()
+    clearStatus()
+    clock.setStopAt(null)
+
     if (next.phase === 'travelling') {
       const moment = moments[next.index]
+      const now = clock.getState().t
       startAt = Math.max(0, moment.time - LEAD)
       endAt = startAt + momentLength(moment)
 
-      if (startAt <= clock.getState().t) {
+      if (startAt <= now) {
         clock.seek(startAt)
         return true
       }
 
-      clock.setSpeed(TRAVEL_SPEED)
+      lapSkip = planLapSkip(now, startAt)
+      clock.setStopAt(travelStop(now))
+      clock.setSpeed(TRAVEL_SPEED, true)
       clock.play()
       return false
     }
@@ -72,7 +272,10 @@ export function createNavigator(clock, moments) {
       const moment = moments[next.index]
       if (previous.phase === 'done') clock.seek(startAt)
       clock.setSpeed(moment.speed ?? MOMENT_SPEED)
-      if (!moment.hold) clock.play()
+      if (!moment.hold) {
+        if (moment.clipOffset) startDelay(moment.clipOffset * 1000)
+        else clock.play()
+      }
       return false
     }
 
@@ -93,36 +296,53 @@ export function createNavigator(clock, moments) {
 
       clock.pause()
       clock.seek(restoreTime)
-      clock.setSpeed(previous.resume.speed)
+      clock.setSpeed(previous.resume.speed, true)
       if (previous.resume.playing) clock.play()
     }
 
     return false
   }
 
-  const unsubscribeClock = clock.subscribe(({ t }) => {
+  const unsubscribeClock = clock.subscribe(({ t, speed }) => {
+    const from = previousT
+    previousT = t
     if (busy) return
 
-    if (state.phase === 'travelling' && t >= startAt) {
-      dispatch({ type: 'reached' })
-    } else if (state.phase === 'playing' && t >= endAt) {
-      dispatch({ type: 'reached' })
+    if (state.phase === 'travelling') {
+      if (lapSkip?.started || statusTimer) return
+      announceFastest(from, t, speed)
+      const change = crossed(statusChanges, from, t, speed)
+      if (change && change.time < startAt) holdForStatus(change, resumeTravel)
+      else if (lapSkip && t >= lapSkip.leaveAt) startLapSkip()
+      else if (t >= startAt) dispatch({ type: 'reached' })
+      else skipSuspension(t)
+    } else if (state.phase === 'playing') {
+      announceFastest(from, t, speed)
+      const change = crossed(statusChanges, from, t, speed)
+      if (change) showStatus(change)
+      if (t >= endAt) dispatch({ type: 'reached' })
     }
   })
 
   return {
-    goTo: index => dispatch({ type: 'goTo', index }),
+    goTo: (index, autoplay = false) => {
+      chaining = autoplay
+      dispatch({ type: 'goTo', index })
+    },
     next: () => dispatch({ type: 'next' }),
     prev: () => dispatch({ type: 'prev' }),
     play: () => dispatch({ type: 'play' }),
+    rewind: () => dispatch({ type: 'rewind' }),
+    finish: () => dispatch({ type: 'finish' }),
+    togglePause,
     exit: () => dispatch({ type: 'exit' }),
     userInput: () => dispatch({ type: 'userInput' }),
     subscribe(listener) {
       listeners.add(listener)
-      listener({ ...state })
+      listener(snapshot())
       return () => listeners.delete(listener)
     },
-    getState: () => ({ ...state }),
+    getState: snapshot,
     clipEnded: () => dispatch({ type: 'clipEnded' }),
     destroy: unsubscribeClock
   }
@@ -131,5 +351,6 @@ export function createNavigator(clock, moments) {
 export function momentLength(moment) {
   if (moment.endTime !== undefined) return moment.endTime - moment.time
   if (!moment.clip) return DEFAULT_LENGTH
-  return (moment.clip.end - moment.clip.start) * (moment.speed ?? MOMENT_SPEED)
+  const playable = moment.clip.end - moment.clip.start - (moment.clipOffset ?? 0)
+  return playable * (moment.speed ?? MOMENT_SPEED)
 }

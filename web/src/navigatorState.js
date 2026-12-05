@@ -51,6 +51,22 @@ export function step(state, event, { momentCount }) {
     return state
   }
 
+  if (event.type === 'rewind' && state.phase !== 'free' && state.phase !== 'arrived') {
+    return {
+      phase: 'arrived',
+      index: state.index,
+      resume: state.resume
+    }
+  }
+
+  if (event.type === 'finish' && state.phase !== 'free' && state.phase !== 'done') {
+    return {
+      phase: 'done',
+      index: state.index,
+      resume: state.resume
+    }
+  }
+
   if (event.type === 'reached' && state.phase === 'travelling') {
     return {
       phase: 'arrived',
