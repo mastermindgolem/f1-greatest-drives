@@ -7,12 +7,17 @@ const MIN_SIZE = 260
 const PADDING_RATIO = 0.25
 
 export function momentDistanceRange(data, moment) {
+  if (moment.zoom === false) return [0, 1]
+  if (moment.zoom) {
+    const { from, to } = moment.zoom
+    return [from, to < from ? to + 1 : to]
+  }
   if (moment.lap === 0) return [-0.06, 0.04]
 
-  const focus = data.race.focusDriver
-  const from = distanceAt(data.timeline, focus, moment.time)
+  const driver = moment.driver ?? data.race.focusDriver
+  const from = distanceAt(data.timeline, driver, moment.time)
   const endTime = moment.time + momentLength(moment)
-  const to = distanceAt(data.timeline, focus, endTime)
+  const to = distanceAt(data.timeline, driver, endTime)
 
   return [from, to]
 }

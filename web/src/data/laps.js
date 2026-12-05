@@ -41,14 +41,14 @@ export function positionAtLap(lap, points) {
 export function positionPoints(driver, laps) {
   const gridPoint = {
     lap: 0,
-    position: driver.grid,
+    position: driver.grid
   }
 
   const lapPoints = laps
     .filter(lap => lap.position !== null)
     .map(lap => ({
       lap: lap.lapNumber,
-      position: lap.position,
+      position: lap.position
     }))
 
   return [gridPoint, ...lapPoints]
@@ -57,35 +57,35 @@ export function positionPoints(driver, laps) {
 export function gapPoints(laps, focusCode, trackStatus) {
   const focusLaps = laps[focusCode] ?? []
   const points = []
+  let previousBunched = false
 
   for (let i = 0; i < focusLaps.length; i++) {
     const focusLap = focusLaps[i]
+    const empty = { lap: focusLap.lapNumber, gap: null, ref: null, leading: false, reason: null }
 
     if (focusLap.position === null || focusLap.endTime === null) {
-      points.push({
-        lap: focusLap.lapNumber,
-        gap: null,
-      })
+      points.push(empty)
       continue
     }
 
     const compPos = focusLap.position === 1 ? 2 : 1
 
-    const compLap = Object.values(laps)
-      .map(laps => laps.find(lap =>
-        lap.lapNumber === focusLap.lapNumber &&
-        lap.position === compPos &&
-        lap.endTime !== null
-      ))
-      .find(lap => lap !== undefined)
+    const comp = Object.entries(laps)
+      .map(([code, laps]) => ({
+        code,
+        lap: laps.find(lap =>
+          lap.lapNumber === focusLap.lapNumber &&
+          lap.position === compPos &&
+          lap.endTime !== null
+        )
+      }))
+      .find(entry => entry.lap !== undefined)
 
-    if (!compLap) {
-      points.push({
-        lap: focusLap.lapNumber,
-        gap: null,
-      })
+    if (!comp) {
+      points.push(empty)
       continue
     }
+    const compLap = comp.lap
 
     const underControl = trackStatus.some(status =>
       focusLap.startTime < status.end && focusLap.endTime > status.start
@@ -99,9 +99,16 @@ export function gapPoints(laps, focusCode, trackStatus) {
       focusLap.startTime !== null &&
       focusLap.startTime - prevLap.endTime > 0.02
 
+    const restart = !underControl && (rsLap || previousBunched)
+    const reason = underControl ? 'control' : restart ? 'restart' : null
+    previousBunched = underControl
+
     points.push({
       lap: focusLap.lapNumber,
-      gap: underControl || rsLap ? null : focusLap.endTime - compLap.endTime
+      gap: reason ? null : focusLap.endTime - compLap.endTime,
+      ref: comp.code,
+      leading: focusLap.position === 1,
+      reason
     })
   }
 

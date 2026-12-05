@@ -8,12 +8,26 @@ export function raceStatusAtTime(data, time) {
   if (finished) return 'finished'
 
   const status = data.race.trackStatus.find(
-    status => time >= status.start && time <= status.end,
+    status => time >= status.start && time <= status.end
   )
 
   if (status) return status.type.toLowerCase()
 
   return 'racing'
+}
+
+const SAME_MOMENT_SECONDS = 1
+
+export function trackStatusAt(trackStatus, time) {
+  return trackStatus.find(status => time >= status.start && time < status.end)?.type ?? 'GREEN'
+}
+
+export function trackStatusChanges(trackStatus) {
+  const starts = trackStatus.map(status => ({ time: status.start, type: status.type }))
+  const ends = trackStatus
+    .filter(status => !trackStatus.some(other => Math.abs(other.start - status.end) < SAME_MOMENT_SECONDS))
+    .map(status => ({ time: status.end, type: status.type === 'RED' ? 'RESTART' : 'GREEN' }))
+  return [...starts, ...ends].sort((a, b) => a.time - b.time)
 }
 
 export function raceStatusLabel(status) {
@@ -32,6 +46,6 @@ export function raceStatusNote(status) {
     red: 'Session stopped',
     sc: 'Safety Car',
     vsc: 'Virtual Safety Car',
-    finished: 'Final running order',
+    finished: 'Final running order'
   }[status]
 }
