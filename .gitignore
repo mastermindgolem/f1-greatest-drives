@@ -3,9 +3,15 @@ __pycache__/
 
 node_modules
 web/dist/
+.vercel/
 
 .DS_Store
 .vscode/
 .idea/
 
 web/public/clips
+
+web/scrubber.html
+web/scrubberYamlPlugin.js
+web/src/scrubber/
+web/vite.config.js
