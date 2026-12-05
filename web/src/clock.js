@@ -1,4 +1,7 @@
 const MAX_FRAME_GAP = 0.25
+const SPEED_EASE_SECONDS = 0.35
+const APPROACH_RATE = 2.5
+const APPROACH_MIN_SPEED = 2
 
 export function createRaceClock(endTime, { speed = 30 } = {}) {
   if (!Number.isFinite(endTime) || endTime < 0) {
@@ -11,12 +14,14 @@ export function createRaceClock(endTime, { speed = 30 } = {}) {
   let state = {
     t: 0,
     playing: false,
-    speed,
+    speed
   }
 
   const listeners = new Set()
   let frameId = null
   let previousFrame = null
+  let effectiveSpeed = speed
+  let stopAt = null
 
   function notify() {
     const snapshot = { ...state }
@@ -33,13 +38,21 @@ export function createRaceClock(endTime, { speed = 30 } = {}) {
     previousFrame = null
   }
 
+  function easedSpeed(elapsed) {
+    const blend = 1 - Math.exp(-elapsed / SPEED_EASE_SECONDS)
+    const eased = effectiveSpeed * (state.speed / effectiveSpeed) ** blend
+    if (stopAt === null || stopAt <= state.t) return eased
+    return Math.min(eased, Math.max(APPROACH_MIN_SPEED, (stopAt - state.t) * APPROACH_RATE))
+  }
+
   function tick(timestamp) {
     if (!state.playing) return
 
     if (previousFrame !== null) {
       const elapsed = (timestamp - previousFrame) / 1000
       if (elapsed < MAX_FRAME_GAP) {
-        state.t = Math.min(state.t + elapsed * state.speed, endTime)
+        effectiveSpeed = easedSpeed(elapsed)
+        state.t = Math.min(state.t + elapsed * effectiveSpeed, endTime)
 
         if (state.t >= endTime) {
           state.t = endTime
@@ -92,12 +105,17 @@ export function createRaceClock(endTime, { speed = 30 } = {}) {
     notify()
   }
 
-  function setSpeed(nextSpeed) {
+  function setSpeed(nextSpeed, smooth = false) {
     if (!Number.isFinite(nextSpeed) || nextSpeed <= 0) {
       throw new RangeError('speed must be greater than zero')
     }
     state.speed = nextSpeed
+    if (!smooth) effectiveSpeed = nextSpeed
     notify()
+  }
+
+  function setStopAt(time) {
+    stopAt = time
   }
 
   function subscribe(listener) {
@@ -112,7 +130,8 @@ export function createRaceClock(endTime, { speed = 30 } = {}) {
     toggle,
     seek,
     setSpeed,
+    setStopAt,
     subscribe,
-    getState: () => ({ ...state }),
+    getState: () => ({ ...state })
   }
 }
