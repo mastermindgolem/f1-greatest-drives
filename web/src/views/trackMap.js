@@ -1,4 +1,5 @@
 import * as d3 from 'd3'
+import 'd3-transition'
 
 const PADDING = 50
 const LABEL_OFFSET = 26
