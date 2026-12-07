@@ -5,6 +5,7 @@ event: "São Paulo Grand Prix"
 circuit: "Interlagos"
 session: R
 focusDriver: VER
+fastestLapToasts: true
 videos:
   - name: main
     id: rPapZJ8n3xs

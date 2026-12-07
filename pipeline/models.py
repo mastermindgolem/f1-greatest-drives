@@ -17,6 +17,7 @@ class RaceConfig:
     circuit: str
     session: SessionCode
     focusDriver: str
+    fastestLapToasts: bool = False
     videos: tuple["Video", ...] = ()
     moments: tuple["Moment", ...] = ()
 
@@ -27,6 +28,8 @@ class RaceConfig:
             raise ValueError(f"session must be one of {', '.join(SESSION_CODES)}")
         if not isinstance(self.focusDriver, str) or len(self.focusDriver) != 3 or self.focusDriver.upper() != self.focusDriver:
             raise ValueError(f"focusDriver must be a three-letter uppercase string, got {self.focusDriver!r}")
+        if not isinstance(self.fastestLapToasts, bool):
+            raise ValueError(f"fastestLapToasts must be true or false, got {self.fastestLapToasts!r}")
         if not isinstance(self.videos, tuple) or not all(isinstance(video, Video) for video in self.videos):
             raise ValueError("videos must be a tuple of video entries")
         if not isinstance(self.moments, tuple) or not all(isinstance(moment, Moment) for moment in self.moments):
@@ -286,6 +289,7 @@ class RaceMeta(TypedDict):
     session: SessionCode
     date: str
     focusDriver: str
+    fastestLapToasts: bool
     totalLaps: int
     drivers: list[Driver]
     raceDuration: float

@@ -19,6 +19,7 @@ def build_meta(
         session=config.session,
         date=session.date.strftime("%Y-%m-%d"),
         focusDriver=config.focusDriver,
+        fastestLapToasts=config.fastestLapToasts,
         totalLaps=session.total_laps,
         drivers=[],
         raceDuration=race_duration,
