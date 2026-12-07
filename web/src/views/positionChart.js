@@ -5,6 +5,7 @@ import { momentGroups } from '../data/momentGroups.js'
 const SIMILAR_COLOR_DISTANCE = 90
 const CLASH_DASH = '6 4'
 const PREVIEW_DASH = '2 3'
+const MIN_LABEL_SPACING = 16
 
 function colorDistance(a, b) {
   const ca = d3.rgb(a)
@@ -104,6 +105,7 @@ export function createPositionChart(container, data, clock, selection, navigator
   const y = d3.scaleLinear()
     .domain([1, data.race.drivers.length])
     .range([margin.top, height - margin.bottom])
+  const labelStep = Math.max(2, Math.ceil(MIN_LABEL_SPACING / (y(2) - y(1))))
 
   const bands = data.race.trackStatus.map(status => ({
     ...status,
@@ -163,8 +165,8 @@ export function createPositionChart(container, data, clock, selection, navigator
     .attr('transform', `translate(${margin.left},0)`)
     .call(
       d3.axisLeft(y)
-        .ticks(data.race.drivers.length)
-        .tickFormat(position => `P${position}`)
+        .tickValues(d3.range(1, data.race.drivers.length + 1))
+        .tickFormat(position => (position - 1) % labelStep === 0 ? `P${position}` : '')
     )
 
   const momentLayer = plot.append('g')
