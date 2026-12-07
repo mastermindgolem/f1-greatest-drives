@@ -28,8 +28,9 @@ moments:
     text: "Stroll spins out on the formation lap."
     clip:
       video: main
-      start: 99
-      end: 105
+      segments:
+        - { start: 99, end: 105 }
+        - { start: 109, end: 116.7 }
   - id: 2
     lap: 1
     title: "First lap charge"
@@ -55,7 +56,7 @@ moments:
     clip:
       video: main
       start: 172
-      end: 179
+      end: 179.5
   - id: 5
     lap: 6.22
     title: "Passing Alonso on the straight."
@@ -63,7 +64,7 @@ moments:
     clip:
       video: main
       start: 185
-      end: 193
+      end: 196
   - id: 6
     lap: 10.07
     title: "Dive past Piastri into Turn 1."
@@ -71,7 +72,7 @@ moments:
     clip:
       video: main
       start: 200
-      end: 215
+      end: 216.3
   - id: 7
     lap: 11.503
     title: "Wheel to wheel with Lawson."
@@ -79,7 +80,7 @@ moments:
     clip:
       video: main
       start: 234
-      end: 244
+      end: 244.6
   - id: 8
     lap: 28.7659
     driver: "RUS"
@@ -88,7 +89,7 @@ moments:
     clip:
       video: main
       start: 280
-      end: 287
+      end: 287.8
   - id: 9
     lap: 32.3909
     driver: "COL"
@@ -97,7 +98,7 @@ moments:
     clip:
       video: main
       start: 329
-      end: 339
+      end: 341.7
   - id: 10
     lap: 39.8144
     driver: "SAI"
@@ -114,7 +115,7 @@ moments:
     clip:
       video: main
       start: 393
-      end: 407
+      end: 412.8
   - id: 12
     lap: 69.891
     title: "Verstappen finishes P1."
@@ -122,4 +123,4 @@ moments:
     clip:
       video: main
       start: 426
-      end: 438
+      end: 447.7

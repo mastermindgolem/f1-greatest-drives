@@ -27,7 +27,10 @@ export function createMomentCard(container, data, navigator) {
 
     const moment = data.moments[index]
 
-    meta.text(`Moment ${index + 1} of ${data.moments.length} - Lap ${Math.floor(moment.lap)}`)
+    meta.text(`Moment ${index + 1} of ${data.moments.length} - `)
+    meta.append('span')
+      .attr('class', 'moment-card-lap')
+      .text(`Lap ${Math.floor(moment.lap)}`)
     title.text(moment.title)
     text.text(moment.text)
     position.text(`P${moment.positionBefore} → P${moment.positionAfter}`)

@@ -58,8 +58,19 @@ class Video:
 @dataclass(frozen=True)
 class MomentClip:
     videoId: str
-    start: float
-    end: float
+    segments: tuple[tuple[float, float], ...]
+
+    @property
+    def start(self) -> float:
+        return self.segments[0][0]
+
+    @property
+    def end(self) -> float:
+        return self.segments[-1][1]
+
+    @property
+    def duration(self) -> float:
+        return sum(end - start for start, end in self.segments)
 
 
 GapUnit = Literal["time", "distance"]
@@ -111,6 +122,17 @@ def _parse_zoom(raw: object, index: int) -> MomentZoom | Literal[False] | None:
     if not _is_number(start) or not _is_number(end) or not (0 <= start < 1 and 0 <= end < 1):
         raise ValueError(f"moments[{index}].zoom from and to must be lap fractions in [0, 1)")
     return MomentZoom(start=float(start), end=float(end))
+
+
+def _parse_clip_segment(raw: dict, index: int) -> tuple[float, float]:
+    start, end = raw.get("start"), raw.get("end")
+    if not _is_number(start) or not _is_number(end):
+        raise ValueError(f"moments[{index}].clip start and end must be numbers")
+    if start is None or end is None:
+        raise ValueError(f"moments[{index}].clip start and end must be numbers")
+    if start >= end:
+        raise ValueError(f"moments[{index}].clip start must be less than end")
+    return float(start), float(end)
 
 
 def _parse_videos(raw: object) -> tuple[Video, ...]:
@@ -238,13 +260,16 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
                 video_id = videos[video_index].id
             else:
                 raise ValueError(f"moments[{index}].clip requires videoId")
-            start = raw_clip.get("start")
-            end = raw_clip.get("end")
-            if not isinstance(start, (int, float)) or isinstance(start, bool) or not isinstance(end, (int, float)) or isinstance(end, bool):
-                raise ValueError(f"moments[{index}].clip.start and end must be numbers")
-            if start >= end:
-                raise ValueError(f"moments[{index}].clip.start must be less than end")
-            clip = MomentClip(videoId=video_id, start=float(start), end=float(end))
+            if "segments" in raw_clip:
+                raw_segments = raw_clip["segments"]
+                if "start" in raw_clip or "end" in raw_clip:
+                    raise ValueError(f"moments[{index}].clip cannot have both segments and start/end")
+                if not isinstance(raw_segments, list) or not raw_segments or not all(isinstance(s, dict) for s in raw_segments):
+                    raise ValueError(f"moments[{index}].clip.segments must be a non-empty list of start/end mappings")
+            else:
+                raw_segments = [raw_clip]
+            segments = tuple(_parse_clip_segment(segment, index) for segment in raw_segments)
+            clip = MomentClip(videoId=video_id, segments=segments)
         moments.append(Moment(
             id=item["id"], 
             lap=lap, 
@@ -309,6 +334,7 @@ class MomentClipOutput(TypedDict):
     videoId: str
     start: float
     end: float
+    duration: float
     title: str
     channel: str
 

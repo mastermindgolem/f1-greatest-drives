@@ -113,6 +113,7 @@ def build_moments(
                 "videoId": moment.clip.videoId,
                 "start": moment.clip.start,
                 "end": moment.clip.end,
+                "duration": moment.clip.duration,
                 "title": video.title,
                 "channel": video.channel
                 }

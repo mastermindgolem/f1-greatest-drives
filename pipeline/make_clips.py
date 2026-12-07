@@ -30,12 +30,19 @@ def download_video(video_id: str) -> Path:
     return target
 
 
-def cut_clip(source: Path, start: float, end: float, target: Path) -> None:
+def cut_clip(source: Path, segments: tuple[tuple[float, float], ...], target: Path) -> None:
+    inputs = []
+    for start, end in segments:
+        inputs += ["-ss", str(start), "-t", str(end - start), "-i", str(source)]
+    streams = "".join(f"[{i}:v][{i}:a]" for i in range(len(segments)))
+    graph = f"{streams}concat=n={len(segments)}:v=1:a=1[joined][a];[joined]scale={WIDTH}:-2[v]"
+
     command = [
         "ffmpeg", "-y", "-loglevel", "error",
-        "-ss", str(start), "-i", str(source), "-t", str(end - start),
+        *inputs,
+        "-filter_complex", graph,
+        "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-crf", "28", "-pix_fmt", "yuv420p",
-        "-vf", f"scale={WIDTH}:-2",
         "-c:a", "aac", "-b:a", "96k",
         "-movflags", "+faststart",
         str(target),
@@ -43,7 +50,7 @@ def cut_clip(source: Path, start: float, end: float, target: Path) -> None:
     try:
         subprocess.run(command, check=True)
     except subprocess.CalledProcessError:
-        raise SystemExit(f"ffmpeg failed on {source.name} {start}-{end}") from None
+        raise SystemExit(f"ffmpeg failed on {source.name} {segments}") from None
 
 
 if __name__ == "__main__":
@@ -62,5 +69,5 @@ if __name__ == "__main__":
             continue
         source = download_video(moment.clip.videoId)
         target = output_dir / f"{moment.id}.mp4"
-        cut_clip(source, moment.clip.start, moment.clip.end, target)
+        cut_clip(source, moment.clip.segments, target)
         print(f"Saved {target.relative_to(PROJECT_ROOT)}: {target.stat().st_size:,} bytes")

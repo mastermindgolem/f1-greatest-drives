@@ -351,6 +351,6 @@ export function createNavigator(clock, data) {
 export function momentLength(moment) {
   if (moment.endTime !== undefined) return moment.endTime - moment.time
   if (!moment.clip) return DEFAULT_LENGTH
-  const playable = moment.clip.end - moment.clip.start - (moment.clipOffset ?? 0)
+  const playable = moment.clip.duration - (moment.clipOffset ?? 0)
   return playable * (moment.speed ?? MOMENT_SPEED)
 }

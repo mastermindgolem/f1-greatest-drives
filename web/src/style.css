@@ -1260,6 +1260,10 @@ svg g[font-family] {
   white-space: nowrap;
 }
 
+.moment-card-lap {
+  color: var(--text);
+}
+
 .moment-card h2 {
   font-size: 1.25rem;
   grid-area: title;
@@ -1280,7 +1284,7 @@ svg g[font-family] {
 }
 
 .moment-card-position {
-  color: var(--muted);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   grid-area: position;
   margin: 0;
