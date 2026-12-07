@@ -18,7 +18,7 @@ export function createNavigator(clock, data) {
   const { moments } = data
   const focus = data.race.focusDriver
   const statusChanges = trackStatusChanges(data.race.trackStatus)
-  const fastestLaps = leaderFastestLaps(data.laps, focus)
+  const fastestLaps = data.race.fastestLapToasts ? leaderFastestLaps(data.laps, focus) : []
   let state = createFreeState()
   let startAt = null
   let endAt = null
@@ -51,14 +51,14 @@ export function createNavigator(clock, data) {
 
   function planLapSkip(from, to) {
     const fromDistance = distanceAt(data.timeline, focus, from)
-    const toDistance = distanceAt(data.timeline, focus, to)
+    const firstFastest = fastestLaps.find(event => event.time > from && event.time < to)
+    const toDistance = distanceAt(data.timeline, focus, firstFastest?.time ?? to)
 
     let leaveLap = Math.ceil(fromDistance)
     if (leaveLap - fromDistance < MIN_LAP_RUN) leaveLap += 1
     let joinLap = Math.floor(toDistance)
     if (toDistance - joinLap < MIN_LAP_RUN) joinLap -= 1
     if (joinLap <= leaveLap) return null
-    if (fastestLaps.some(event => event.time > from && event.time < to)) return null
 
     const leaveAt = timeReaching(data.timeline, focus, leaveLap)
     const joinAt = timeReaching(data.timeline, focus, joinLap)

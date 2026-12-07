@@ -64,6 +64,23 @@ svg g[font-family] {
   font-size: 0.9rem;
 }
 
+.dashboard-title {
+  align-items: baseline;
+  display: flex;
+  gap: 1rem;
+}
+
+.back-link {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  color: var(--text);
+}
+
 .main-content {
   display: grid;
   gap: 1rem;
@@ -1300,5 +1317,200 @@ svg g[font-family] {
 
   .bottom-dock {
     position: static;
+  }
+}
+
+/* ---------- Home ---------- */
+.home {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  padding: 1.5rem 2rem 2rem;
+}
+
+.home-header h1 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.1;
+  margin: 0 0 0.5rem;
+}
+
+.home-intro {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin: 0 0 0.4rem;
+  max-width: 62ch;
+}
+
+.home-credit {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.home-body {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  min-height: 0;
+}
+
+.home-map {
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  min-height: 0;
+  padding: 1rem;
+}
+
+.race-map {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.race-map-sphere {
+  fill: var(--bg);
+}
+
+.race-map-graticule {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 0.5;
+}
+
+.race-map-land {
+  fill: #2a2f37;
+}
+
+.race-map-borders {
+  fill: none;
+  stroke: var(--panel);
+  stroke-width: 0.5;
+}
+
+.race-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.race-marker-dot {
+  fill: var(--accent);
+  stroke: var(--text);
+  stroke-width: 2;
+  transition: r 150ms;
+}
+
+.race-marker-pulse {
+  animation: race-pulse 2s ease-out infinite;
+  fill: var(--accent);
+  opacity: 0.6;
+}
+
+.race-marker-label {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  text-anchor: middle;
+}
+
+.race-marker.is-active .race-marker-dot,
+.race-marker:focus-visible .race-marker-dot {
+  r: 10px;
+}
+
+@keyframes race-pulse {
+  from { opacity: 0.6; r: 7px; }
+  to { opacity: 0; r: 22px; }
+}
+
+.home-races {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.home-races h2 {
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+}
+
+.race-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.race-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  transition: border-color 150ms;
+}
+
+.race-card.is-active {
+  border-color: var(--text);
+  border-left-color: var(--accent);
+}
+
+.race-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  margin: 0.2rem 0 0.35rem;
+}
+
+.race-card-meta,
+.race-card-result {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.race-card-summary {
+  line-height: 1.45;
+  margin: 0.6rem 0 0.9rem;
+}
+
+.race-card-open {
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+}
+
+.race-card-open:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  .home {
+    height: auto;
+    padding: 1rem;
+  }
+
+  .home-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .race-marker-pulse {
+    animation: none;
+    opacity: 0;
   }
 }

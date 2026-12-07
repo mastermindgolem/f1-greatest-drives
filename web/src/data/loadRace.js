@@ -18,6 +18,13 @@ function validate(data) {
   if (!timeline.drivers[focus]) throw new Error(`No timeline for ${focus} in timeline.json`)
 }
 
+export async function loadRaceIndex() {
+  const base = `${import.meta.env.BASE_URL}data/races/`
+  const { races } = await fetchJson(`${base}index.json`)
+  const metas = await Promise.all(races.map((entry) => fetchJson(`${base}${entry.id}/race.json`)))
+  return races.map((entry, i) => ({ ...entry, race: metas[i] }))
+}
+
 export async function loadRace(id) {
   const base = `${import.meta.env.BASE_URL}data/races/${id}/`
   const parts = await Promise.all(FILES.map((name) => fetchJson(`${base}${name}.json`)))

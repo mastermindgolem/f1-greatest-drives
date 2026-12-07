@@ -4,6 +4,8 @@ import '@fontsource/titillium-web/700.css'
 import './style.css'
 import * as d3 from 'd3'
 import { loadRace } from './data/loadRace.js'
+import { focusDriver, gridToFinish } from './data/raceSummary.js'
+import { showHome } from './home.js'
 import { createRaceClock } from './clock.js'
 import { createClockReadout } from './views/clockReadout.js'
 import { createPositionChart } from './views/positionChart.js'
@@ -23,16 +25,17 @@ import { createLapSkipBanner } from './views/lapSkipBanner.js'
 import { createTrackStatusFlash } from './views/trackStatusFlash.js'
 import { createFastestLapFlash } from './views/fastestLapFlash.js'
 
-const DEFAULT_RACE = 'brazil-2024-ver'
 const app = d3.select('#app')
-const raceId = new URLSearchParams(location.search).get('race') ?? DEFAULT_RACE
+const raceId = new URLSearchParams(location.search).get('race')
 
 let data = null
 try {
-  data = await loadRace(raceId)
+  if (raceId === null) await showHome(app)
+  else data = await loadRace(raceId)
 } catch (error) {
   console.error(error)
-  app.append('p').attr('class', 'load-error').text(`Could not load race "${raceId}": ${error.message}`)
+  const what = raceId === null ? 'the race list' : `race "${raceId}"`
+  app.append('p').attr('class', 'load-error').text(`Could not load ${what}: ${error.message}`)
 }
 
 if (data) {
@@ -50,8 +53,13 @@ if (data) {
 
   const header = dashboard.append('header').attr('class', 'dashboard-header')
 
-  header.append('h1').text(race.title)
-  header.append('span').text(`${race.focusDriver} · P17 → P1`)
+  const titleGroup = header.append('div').attr('class', 'dashboard-title')
+  titleGroup.append('a')
+    .attr('class', 'back-link')
+    .attr('href', import.meta.env.BASE_URL)
+    .text('← All races')
+  titleGroup.append('h1').text(race.title)
+  header.append('span').text(`${race.focusDriver} · ${gridToFinish(focusDriver(race))}`)
 
   const mainContent = dashboard.append('div').attr('class', 'main-content')
 
