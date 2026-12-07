@@ -97,7 +97,7 @@ export function createMomentMarkers(trackMap, data, clock, navigator) {
     .text(item => item.index + 1)
 
   markers.append('title')
-    .text(item => `Lap ${Math.floor(item.moment.lap)} · ${item.moment.title}`)
+    .text(item => `Lap ${Math.floor(item.moment.lap)} - ${item.moment.title}`)
 
   let shown = null
 

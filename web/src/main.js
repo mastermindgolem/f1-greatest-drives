@@ -24,6 +24,7 @@ import { createMapFraming } from './views/mapFraming.js'
 import { createLapSkipBanner } from './views/lapSkipBanner.js'
 import { createTrackStatusFlash } from './views/trackStatusFlash.js'
 import { createFastestLapFlash } from './views/fastestLapFlash.js'
+import { createControlsHelp } from './views/controlsHelp.js'
 
 const app = d3.select('#app')
 const raceId = new URLSearchParams(location.search).get('race')
@@ -59,7 +60,15 @@ if (data) {
     .attr('href', import.meta.env.BASE_URL)
     .text('← All races')
   titleGroup.append('h1').text(race.title)
-  header.append('span').text(`${race.focusDriver} · ${gridToFinish(focusDriver(race))}`)
+  const headerMeta = header.append('div').attr('class', 'dashboard-meta')
+  headerMeta.append('span').text(`${race.focusDriver} - ${gridToFinish(focusDriver(race))}`)
+  const helpButton = headerMeta.append('button')
+    .attr('type', 'button')
+    .attr('class', 'help-button')
+    .attr('aria-label', 'Show controls')
+    .attr('title', 'Controls')
+    .text('i')
+  createControlsHelp(helpButton.node())
 
   const mainContent = dashboard.append('div').attr('class', 'main-content')
 

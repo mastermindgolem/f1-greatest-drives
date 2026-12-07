@@ -16,7 +16,7 @@ export function createNavigatorBar(container, moments, navigator) {
   const dotButtons = moments.map((moment, index) => {
     const button = document.createElement('button')
     button.type = 'button'
-    button.title = `Lap ${Math.floor(moment.lap)} · ${moment.title}`
+    button.title = `Lap ${Math.floor(moment.lap)} - ${moment.title}`
     button.setAttribute('aria-label', `Moment ${index + 1}: ${moment.title}`)
     button.addEventListener('click', () => navigator.goTo(index, true))
 

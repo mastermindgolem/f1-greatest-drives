@@ -22,7 +22,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
     tick: value => value === 0
       ? '0'
       : `${value > 0 ? '+' : ''}${value}s`,
-    label: 'Time gaps · ±15s',
+    label: 'Time gaps: ±15s',
     drs: true
   }
   const units = {
@@ -31,7 +31,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
       ...time,
       window: 3,
       ticks: [-3, -2, -1, 0, 1, 2, 3],
-      label: 'Time gaps · ±3s'
+      label: 'Time gaps: ±3s'
     },
     distance: {
       window: 100,
@@ -41,7 +41,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
       tick: value => value === 0
         ? '0'
         : `${value > 0 ? '+' : ''}${value} m`,
-      label: 'Track distance · ±100 m',
+      label: 'Track distance: ±100 m',
       drs: false
     }
   }
@@ -67,7 +67,7 @@ export function createGapPanel(container, data, clock, selection, navigator) {
 
   const mode = summary.append('span')
     .attr('class', 'gap-panel-mode')
-    .text('Time gaps · ±15s')
+    .text('Time gaps: ±15s')
 
   const statusPill = summary.append('span')
     .attr('class', 'gap-status-pill')

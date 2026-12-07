@@ -149,7 +149,7 @@ export function createClipStage(container, data, navigator) {
     credit
       .attr('href', youtubeUrl)
       .attr('title', `Watch on YouTube at ${formatTime(clip.start)}`)
-      .text(`${clip.title} · ${clip.channel}`)
+      .text(`${clip.title} - ${clip.channel}`)
 
     if (phase === 'arrived') {
       stopClip()

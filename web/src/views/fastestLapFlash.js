@@ -38,7 +38,7 @@ export function createFastestLapFlash(container, trackMap, navigator) {
     toast.className = 'fastest-toast is-latest'
     const title = document.createElement('span')
     title.className = 'fastest-toast-title'
-    title.textContent = `Fastest lap · L${event.lap}`
+    title.textContent = `Fastest lap - L${event.lap}`
     const time = document.createElement('strong')
     time.textContent = formatLapTime(event.lapTime)
     const gain = document.createElement('span')

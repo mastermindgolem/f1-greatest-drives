@@ -17,7 +17,7 @@ export function createRaceList(container, races, { onOpen, onHover }) {
 
   cards.append('p')
     .attr('class', 'race-card-meta')
-    .text(entry => `${entry.race.year} ${entry.race.event} · ${entry.race.circuit}`)
+    .text(entry => `${entry.race.year} ${entry.race.event} - ${entry.race.circuit}`)
 
   cards.append('h3').text(entry => entry.race.title)
 
@@ -25,7 +25,7 @@ export function createRaceList(container, races, { onOpen, onHover }) {
     .attr('class', 'race-card-result')
     .text(entry => {
       const driver = focusDriver(entry.race)
-      return `${driver.name} · ${gridToFinish(driver)}`
+      return `${driver.name} - ${gridToFinish(driver)}`
     })
 
   cards.append('p')
