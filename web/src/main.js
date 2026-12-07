@@ -25,6 +25,7 @@ import { createLapSkipBanner } from './views/lapSkipBanner.js'
 import { createTrackStatusFlash } from './views/trackStatusFlash.js'
 import { createFastestLapFlash } from './views/fastestLapFlash.js'
 import { createControlsHelp } from './views/controlsHelp.js'
+import { createContextPopup } from './views/contextPopup.js'
 
 const app = d3.select('#app')
 const raceId = new URLSearchParams(location.search).get('race')
@@ -117,5 +118,6 @@ if (data) {
   chipsSection.append('p').attr('class', 'driver-chips-hint').text('Click to show drivers on the chart')
   createDriverChips(chipsSection.node(), data, selection)
   createPositionChart(positionSection.append('div').attr('class', 'chart-body').node(), data, clock, selection, navigator)
+  createContextPopup(data, navigator)
 
 }
