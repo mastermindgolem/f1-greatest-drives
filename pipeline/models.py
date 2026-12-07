@@ -89,6 +89,7 @@ class Moment:
     driverHighlight: tuple[str, ...] = ()
     gapUnit: GapUnit | None = None
     zoom: MomentZoom | Literal[False] | None = None
+    follow: bool = False
 
 
 def _is_driver_code(value: object) -> bool:
@@ -205,6 +206,12 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
 
         zoom = _parse_zoom(item.get("zoom"), index)
 
+        follow = item.get("follow", False)
+        if not isinstance(follow, bool):
+            raise ValueError(f"moments[{index}].follow must be a boolean")
+        if follow and zoom is not None:
+            raise ValueError(f"moments[{index}] cannot have both follow and zoom")
+
         lap = int(lap) if lap == int(lap) else float(lap)
 
         clip = None
@@ -252,7 +259,8 @@ def _parse_moments(raw: object, videos: tuple[Video, ...]) -> tuple[Moment, ...]
             clipOffset=float(clip_offset) if clip_offset is not None else None, 
             driverHighlight=tuple(highlight), 
             gapUnit=gap_unit, 
-            zoom=zoom))
+            zoom=zoom,
+            follow=follow))
     return tuple(moments)
 
 class Driver(TypedDict):
@@ -325,6 +333,7 @@ class MomentOutput(TypedDict):
     driverHighlight: NotRequired[list[str]]
     gapUnit: NotRequired[GapUnit]
     zoom: NotRequired[MomentZoomOutput | Literal[False]]
+    follow: NotRequired[bool]
 
 
 MomentOutputList = list[MomentOutput]

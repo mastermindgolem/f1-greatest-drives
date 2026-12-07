@@ -139,6 +139,8 @@ def build_moments(
             output["zoom"] = False
         elif moment.zoom is not None:
             output["zoom"] = {"from": moment.zoom.start, "to": moment.zoom.end}
+        if moment.follow:
+            output["follow"] = True
 
         if moment.lap == 0:
             focus = session.get_driver(config.focusDriver)

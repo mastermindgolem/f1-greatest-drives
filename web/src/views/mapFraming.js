@@ -1,10 +1,12 @@
-import { momentFrameBox } from "../data/momentFrame.js"
+import { momentFrameBox, momentFollowBox } from '../data/momentFrame.js'
 import { sameGroup } from '../data/momentGroups.js'
 
 const ZOOM_IN_DELAY_MS = 350
 
-export function createMapFraming(trackMap, data, navigator, cover) {
-  const boxes = data.moments.map(m => momentFrameBox(trackMap, data, m))
+export function createMapFraming(trackMap, data, clock, navigator, cover) {
+  const boxes = data.moments.map(moment => moment.follow
+    ? () => momentFollowBox(trackMap, data, moment, clock.getState().t)
+    : momentFrameBox(trackMap, data, moment))
 
   let framedIndex = null
   let framedView = 'free'
@@ -36,5 +38,10 @@ export function createMapFraming(trackMap, data, navigator, cover) {
     }
   })
 
-  return unsubscribe
+  const unsubscribeClock = clock.subscribe(trackMap.followMoving)
+
+  return () => {
+    unsubscribe()
+    unsubscribeClock()
+  }
 }

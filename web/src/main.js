@@ -79,7 +79,7 @@ if (data) {
   createClockReadout(mapPanel.append('div').attr('class', 'clock-readout').node(), clock)
   createCars(trackMap.trackPath, data, clock, selection, navigator)
   createMomentMarkers(trackMap, data, clock, navigator)
-  createMapFraming(trackMap, data, navigator, () => mapPanel.select('.moment-card.is-visible').node())
+  createMapFraming(trackMap, data, clock, navigator, () => mapPanel.select('.moment-card.is-visible').node())
   createLapSkipBanner(mapPanel.node(), trackMap, navigator)
   createTrackStatusFlash(mapPanel.node(), navigator, data)
   createFastestLapFlash(mapPanel.node(), trackMap, navigator)

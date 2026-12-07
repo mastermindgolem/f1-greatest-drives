@@ -77,6 +77,8 @@ export function createTrackMap(container, data) {
     .text((corner) => `${corner.number}${corner.letter}`)
 
   let view = fullView
+  let moving = null
+  let settled = true
 
   function pixelsPerUnit(box) {
     const bounds = svg.node().getBoundingClientRect()
@@ -114,6 +116,8 @@ export function createTrackMap(container, data) {
 
   function zoomTo(box, delay = 0, cover = null) {
     const from = view
+    moving = typeof box === 'function' ? () => fitBelow(box(), cover?.()) : null
+    settled = false
 
     svg.interrupt('zoom')
       .transition('zoom')
@@ -121,9 +125,17 @@ export function createTrackMap(container, data) {
       .duration(ZOOM_MS)
       .ease(d3.easeCubicInOut)
       .tween('viewBox', () => {
-        const target = fitBelow(box, cover?.())
-        return t => applyView(d3.interpolateArray(from, target)(t))
+        const target = moving ?? (() => fitBelow(box, cover?.()))
+        const fixed = moving ? null : target()
+        return t => applyView(d3.interpolateArray(from, fixed ?? target())(t))
       })
+      .on('end', () => {
+        settled = true
+      })
+  }
+
+  function followMoving() {
+    if (moving && settled) applyView(moving())
   }
 
   function includeInFullView(extraPoints) {
@@ -142,6 +154,7 @@ export function createTrackMap(container, data) {
     fullView,
     includeInFullView,
     zoomTo,
+    followMoving,
     reset: () => zoomTo(fullView)
   }
 }

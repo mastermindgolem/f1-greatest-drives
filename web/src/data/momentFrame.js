@@ -5,6 +5,7 @@ import { momentLength } from "../navigator.js"
 const SAMPLE_COUNT = 24
 const MIN_SIZE = 260
 const PADDING_RATIO = 0.25
+const FOLLOW_SIZE = 320
 
 export function momentDistanceRange(data, moment) {
   if (moment.zoom === false) return [0, 1]
@@ -52,4 +53,13 @@ export function momentFrameBox(trackMap, data, moment) {
     width,
     height
   ]
+}
+
+export function momentFollowBox(trackMap, data, moment, t) {
+  const driver = moment.driver ?? data.race.focusDriver
+  const distance = distanceAt(data.timeline, driver, t)
+  const lapFraction = distance - Math.floor(distance)
+  const point = trackMap.trackPath.getPointAtLength(lapFraction * trackMap.trackPath.getTotalLength())
+
+  return [point.x - FOLLOW_SIZE / 2, point.y - FOLLOW_SIZE / 2, FOLLOW_SIZE, FOLLOW_SIZE]
 }

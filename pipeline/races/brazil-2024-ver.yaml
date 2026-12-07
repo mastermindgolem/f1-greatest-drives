@@ -33,6 +33,7 @@ moments:
   - id: 2
     lap: 1
     title: "First lap charge"
+    follow: true
     clipOffset: 5.2
     text: "Verstappen cuts through the field on the first lap, overtaking [a], [b], [c], and [d]."
     clip:
